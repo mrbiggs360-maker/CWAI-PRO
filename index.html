@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CWAI 1.9.1</title>
+    <title>CWAI 1.9.2</title>
     
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#050505">
@@ -119,11 +119,11 @@
 
     <div id="main-header" class="fixed top-0 left-0 right-0 h-14 glass z-20 flex items-center justify-between px-5 border-b border-gray-800 transition-transform duration-300">
         <div class="flex items-center gap-3">
-            <div class="logo-container" onclick="togglePanel(true)" title="CWAI 1.9.1 Settings">
+            <div class="logo-container" onclick="togglePanel(true)" title="CWAI 1.9.2 Settings">
                 <i class="ri-brain-line text-2xl text-white drop-shadow-md"></i>
             </div>
             <div>
-                <h1 class="text-sm font-bold text-gray-100 tracking-tight leading-none">CWAI 1.9.1</h1>
+                <h1 class="text-sm font-bold text-gray-100 tracking-tight leading-none">CWAI 1.9.2</h1>
                 <div class="text-[10px] text-gray-400 flex items-center gap-1 cursor-pointer hover:text-blue-400 transition mt-0.5" onclick="togglePanel(true)">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)] animate-pulse"></span>
                     <span id="model-display-name">Loading Provider...</span>
@@ -303,7 +303,7 @@
 
         if (!activeId || !sessions[activeId]) {
             const newId = Date.now().toString();
-            sessions[newId] = { id: newId, name: "New Story", history: [], lore: [], instructions: "", recap: "", lastRecapCount: 0, goldfishMode: false, lastUpdated: Date.now() };
+            sessions[newId] = { id: newId, name: "New Story", history: [], lore: [], instructions: "", recap: "", lastRecapCount: 0, lastSummarizedIndex: 0, goldfishMode: false, lastUpdated: Date.now() };
             activeId = newId;
         }
         let state = sessions[activeId];
@@ -463,6 +463,12 @@
             if (sess.lastRecapCount === undefined || sess.lastRecapCount > sess.history.length) {
                 sess.lastRecapCount = sess.history.length;
             }
+            if (sess.lastSummarizedIndex === undefined) {
+                sess.lastSummarizedIndex = sess.recap ? sess.lastRecapCount : 0;
+            }
+            if (sess.lastSummarizedIndex > sess.history.length) {
+                sess.lastSummarizedIndex = sess.history.length;
+            }
             if (sess.goldfishMode === undefined) sess.goldfishMode = false;
             if (!sess.lastUpdated) sess.lastUpdated = parseInt(sess.id) || Date.now();
             if (!Array.isArray(sess.lore) && typeof sess.lore === 'object') {
@@ -556,6 +562,9 @@
             state.history = parsed;
             if ((state.lastRecapCount || 0) > state.history.length) {
                 state.lastRecapCount = state.history.length;
+            }
+            if ((state.lastSummarizedIndex || 0) > state.history.length) {
+                state.lastSummarizedIndex = state.history.length;
             }
             saveState();
             isEditingChat = false;
@@ -660,7 +669,7 @@
             }
 
             if (!state.history || state.history.length === 0) {
-                container.innerHTML = `<div class="flex flex-col items-center justify-center h-[60vh] text-gray-600 fade-in"><div class="w-20 h-20 rounded-2xl bg-gray-900 border border-gray-800 flex items-center justify-center mb-6 shadow-2xl rotate-3 hover:rotate-0 transition duration-500 group animate-pop-in"><i class="ri-brain-line text-5xl text-gray-700 group-hover:text-blue-500 transition-colors"></i></div><h2 class="text-xl font-bold text-gray-300 mb-2">CWAI 1.9.1</h2><p class="text-sm font-mono text-gray-500 mb-4">Ready to weave a tale.</p><button onclick="togglePlaintextEditor(true)" class="text-xs text-gray-400 hover:text-blue-400 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 hover:border-blue-500/40 transition btn-press"><i class="ri-edit-line"></i> Paste / Edit in Plain Text</button></div>`;
+                container.innerHTML = `<div class="flex flex-col items-center justify-center h-[60vh] text-gray-600 fade-in"><div class="w-20 h-20 rounded-2xl bg-gray-900 border border-gray-800 flex items-center justify-center mb-6 shadow-2xl rotate-3 hover:rotate-0 transition duration-500 group animate-pop-in"><i class="ri-brain-line text-5xl text-gray-700 group-hover:text-blue-500 transition-colors"></i></div><h2 class="text-xl font-bold text-gray-300 mb-2">CWAI 1.9.2</h2><p class="text-sm font-mono text-gray-500 mb-4">Ready to weave a tale.</p><button onclick="togglePlaintextEditor(true)" class="text-xs text-gray-400 hover:text-blue-400 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 hover:border-blue-500/40 transition btn-press"><i class="ri-edit-line"></i> Paste / Edit in Plain Text</button></div>`;
                 return;
             }
 
@@ -697,7 +706,7 @@
             if (prov !== "google") h["Authorization"] = `Bearer ${key}`;
             if (prov === "openrouter") {
                 h["HTTP-Referer"] = window.location.href;
-                h["X-Title"] = "CWAI 1.9.1";
+                h["X-Title"] = "CWAI 1.9.2";
             }
             return h;
         }
@@ -760,25 +769,40 @@
         }
 
         async function generateRecap() {
+            const startIdx = Math.min(state.lastSummarizedIndex || 0, state.history.length);
+            const messagesToSummarize = state.history.slice(startIdx);
+            if (!messagesToSummarize.length) return;
+
             showToast("Saving Recap...", "info");
             
-            const messagesToSummarize = state.history.slice(-20);
             let textToSummarize = messagesToSummarize.map(m => `${m.role.toUpperCase()}: ${m.parts ? m.parts[0].text : m.text}`).join('\n\n');
-            const prompt = `Write a 1 or 2 paragraph recap of the following story events. Include important details, character actions, and context so the AI won't forget them.\n\nPrevious Recap Context: ${state.recap || "None."}\n\nNew Events to Summarize:\n${textToSummarize}`;
+            const prompt = `Update the story recap below using the new messages. Write strictly in paragraph format, up to 3 paragraphs total (no bullet points or headers).
+
+- Paragraph 1 (Cast & World Ledger): Keep all previously established characters, AI-introduced NPCs/entities, relationships, key locations, important items, and active story rules. Do NOT drop existing names or details unless explicitly reversed in the story.
+- Paragraphs 2–3 (Story Timeline): Summarize major chronological events, character actions, decisions, and unresolved hooks from the prior recap and new messages.
+
+Previous Recap Context:
+${state.recap || "None."}
+
+New Messages to Integrate:
+${textToSummarize}`;
             
+            const sysPrompt = "Maintain a high-retention rolling story memory in strictly 1 to 3 paragraphs, preserving every named character, AI-introduced entity, location, item, and major plot event.";
             let recapBody;
             if (apiConfig.provider === "google") {
                 recapBody = {
                     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                    system_instruction: { parts: [{ text: "Provide a rolling summary of the conversation history to act as a memory aid." }] }
+                    system_instruction: { parts: [{ text: sysPrompt }] },
+                    generationConfig: { temperature: 0.2 }
                 };
             } else {
                 recapBody = {
                     model: apiConfig.model,
                     messages: [
-                        { role: "system", content: "Provide a rolling summary of the conversation history to act as a memory aid." },
+                        { role: "system", content: sysPrompt },
                         { role: "user", content: prompt }
-                    ]
+                    ],
+                    temperature: 0.2
                 };
             }
             
@@ -786,7 +810,8 @@
                 const data = await requestApiWithFailover(recapBody, false);
                 let txtRes = extractTxt(apiConfig.provider, data);
                 if (txtRes) {
-                    state.recap = txtRes;
+                    state.recap = txtRes.trim();
+                    state.lastSummarizedIndex = state.history.length;
                     $('story-recap-input').value = state.recap;
                     saveState();
                     showToast("Successfully saved!", "success");
@@ -860,7 +885,7 @@
                 });
             }
             
-            const recapText = (!state.goldfishMode && state.recap) ? `\nSTORY RECAP (Prior Events):\n${state.recap}\n` : "";
+            const recapText = (!state.goldfishMode && state.recap) ? `\nSTORY RECAP (Prior Events & Cast):\n${state.recap}\n` : "";
             const systemText = `Instructions: ${state.instructions || "You are a helpful creative assistant."}\n${recapText}\n${loreText ? "Contextual Lore Triggered:\n" + loreText : ""}`;
 
             let contextWindow = state.goldfishMode ? [state.history[state.history.length - 1]] : state.history.slice(-40);
@@ -983,7 +1008,7 @@
         function createNewSession() { 
             isEditingChat = false;
             const id = Date.now().toString(); 
-            sessions[id] = { id, name: "New Story", history: [], lore: [], instructions: "", recap: "", lastRecapCount: 0, goldfishMode: false, lastUpdated: Date.now() }; 
+            sessions[id] = { id, name: "New Story", history: [], lore: [], instructions: "", recap: "", lastRecapCount: 0, lastSummarizedIndex: 0, goldfishMode: false, lastUpdated: Date.now() }; 
             loadSession(id); 
             showToast("New story started", "success"); 
         }
