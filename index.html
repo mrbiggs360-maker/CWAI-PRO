@@ -3,13 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CWAI 1.9.2</title>
+    <title>CWAI Pro 1.7 | Neural Interface</title>
     
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#050505">
-    <link rel="icon" type="image/svg+xml" href="./icon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="https://dummyimage.com/192x192/2563eb/ffffff.png&text=CWAI+Pro+1.7">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -23,17 +21,19 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: { gray: { 850: '#1f2937', 900: '#111827', 950: '#0b0f19' } },
+                    colors: { 
+                        gray: { 850: '#1f2937', 900: '#111827', 950: '#0b0f19' },
+                    },
                     fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
-                    animation: { 
-                        'enter-message': 'slideUpFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    animation: {
+                        'enter-message': 'slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
                         'pop-in': 'popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
                         'fade-in': 'fadeIn 0.3s ease-out forwards',
                         'slide-in': 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards'
                     },
                     keyframes: {
                         slideUpFade: {
-                            '0%': { opacity: 0, transform: 'translateY(15px) scale(0.98)' },
+                            '0%': { opacity: 0, transform: 'translateY(10px) scale(0.98)' },
                             '100%': { opacity: 1, transform: 'translateY(0) scale(1)' },
                         },
                         popIn: {
@@ -72,39 +72,33 @@
         .msg-user { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border-radius: 18px 18px 4px 18px; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2); }
         .msg-ai { background-color: transparent; color: #e5e7eb; border-radius: 18px 18px 18px 4px; }
         
-        #control-panel { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease; }
+        #control-panel { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease; }
         #control-panel.closed { transform: translateX(100%); opacity: 0; pointer-events: none; }
         #control-panel.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
         
         .copy-code-btn { position: absolute; top: 0.5rem; right: 0.5rem; font-size: 0.7rem; padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 4px; color: #aaa; cursor: pointer; opacity: 0; transition: 0.2s; }
         .prose pre:hover .copy-code-btn { opacity: 1; }
-        
-        .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-        .hover-lift:hover { transform: translateY(-1px); }
+
         .btn-press { transition: transform 0.1s cubic-bezier(0.17, 0.67, 0.83, 0.67); }
         .btn-press:active { transform: scale(0.95); }
-        
+
+        .loader-bar-bg { overflow: hidden; position: relative; }
+        .loader-bar-bg::after { content:''; position: absolute; top:0; left:0; bottom:0; right:0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transform: translateX(-100%); animation: shimmer 1.5s infinite; }
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        .logo-container {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: linear-gradient(145deg, #3b82f6, #1d4ed8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3), inset 0 1px 1px rgba(255,255,255,0.2);
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .logo-container:hover { transform: scale(1.08) rotate(2deg); }
-        .logo-container:active { transform: scale(0.92); }
+        /* Focus Mode Styles */
+        body.focus-active #main-header { transform: translateY(-100%); }
+        body.focus-active #floating-menu { transform: translateY(150%); opacity: 0; }
+        body.focus-active .glass-heavy { border-top: none; background: transparent; backdrop-filter: none; pointer-events: none; }
+        body.focus-active .glass-heavy > div { pointer-events: auto; background: rgba(5,5,5,0.8); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
     </style>
 </head>
-<body class="h-[100dvh] w-full flex flex-col relative bg-black selection:bg-blue-500/30 selection:text-blue-200">
+<body class="h-[100dvh] w-screen flex flex-col relative bg-black selection:bg-blue-500/30 selection:text-blue-200">
 
+    <!-- Custom Modal (Ported from Lite) -->
     <div id="modal-backdrop" class="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md hidden transition-opacity duration-300 items-center justify-center p-6 opacity-0">
         <div class="bg-gray-950 border border-gray-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl animate-pop-in">
             <h3 class="text-lg font-bold text-white mb-2" id="modal-title">Rename Story</h3>
@@ -117,37 +111,63 @@
         </div>
     </div>
 
-    <div id="main-header" class="fixed top-0 left-0 right-0 h-14 glass z-20 flex items-center justify-between px-5 border-b border-gray-800 transition-transform duration-300">
+    <div id="main-header" class="fixed top-0 left-0 right-0 h-14 glass z-20 flex items-center justify-between px-4 border-b border-gray-800 transition-transform duration-300">
         <div class="flex items-center gap-3">
-            <div class="logo-container" onclick="togglePanel(true)" title="CWAI 1.9.2 Settings">
-                <i class="ri-brain-line text-2xl text-white drop-shadow-md"></i>
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-b from-blue-600 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-900/40 cursor-pointer hover:scale-105 transition-transform duration-300" onclick="togglePanel(true)" title="CWAI Pro 1.7 Settings">
+                 <svg viewBox="0 0 100 100" class="w-6 h-6 text-white drop-shadow-md" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M50 85 C40 85 25 75 25 55 C25 35 35 25 45 25 C35 25 30 35 30 45" />
+                    <path d="M50 85 C60 85 75 75 75 55 C75 35 65 25 55 25 C65 25 70 35 70 45" />
+                    <path d="M45 25 C50 25 50 45 35 55" />
+                    <path d="M55 25 C50 25 50 45 65 55" />
+                </svg>
             </div>
             <div>
-                <h1 class="text-sm font-bold text-gray-100 tracking-tight leading-none">CWAI 1.9.2</h1>
-                <div class="text-[10px] text-gray-400 flex items-center gap-1 cursor-pointer hover:text-blue-400 transition mt-0.5" onclick="togglePanel(true)">
-                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)] animate-pulse"></span>
-                    <span id="model-display-name">Loading Provider...</span>
+                <h1 class="text-sm font-bold text-gray-100 tracking-tight leading-none">CWAI Pro 1.7</h1>
+                <div id="header-model-status" class="text-[10px] text-gray-400 flex items-center gap-1 cursor-pointer hover:text-blue-400 transition mt-0.5" onclick="togglePanel(true); switchTab('models');">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]" id="status-dot"></span>
+                    <span id="current-model-name">No Model Loaded</span>
                 </div>
             </div>
         </div>
         <div class="flex gap-1">
-            <button id="edit-chat-btn" onclick="togglePlaintextEditor()" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition duration-300 btn-press" title="Edit Chat in Plain Text"><i id="edit-chat-icon" class="ri-edit-line text-lg"></i></button>
-            <button onclick="togglePanel(true)" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition hover:rotate-45 duration-300 btn-press" title="Settings"><i class="ri-settings-4-line text-lg"></i></button>
+            <button id="edit-chat-btn" onclick="togglePlaintextEditor()" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition btn-press" title="Edit Chat in Plain Text"><i id="edit-chat-icon" class="ri-edit-line text-lg"></i></button>
+            <button id="header-focus-btn" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition btn-press" title="Focus Mode"><i class="ri-fullscreen-line"></i></button>
+            <button id="header-menu-btn" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition btn-press" title="Settings"><i class="ri-settings-4-line text-lg"></i></button>
         </div>
     </div>
 
-    <div id="chat-container" class="flex-1 overflow-y-auto pt-20 pb-40 px-5 max-w-3xl mx-auto w-full space-y-6 custom-scroll scroll-smooth">
-    </div>
+    <button id="focus-exit-btn" class="hidden fixed top-4 right-4 z-50 bg-black/50 hover:bg-red-900/80 text-gray-300 hover:text-white px-4 py-1.5 rounded-full text-xs font-medium backdrop-blur-md transition border border-gray-700 shadow-xl flex items-center gap-2">
+        <i class="ri-fullscreen-exit-line"></i> Exit Focus
+    </button>
 
-    <div id="bottom-bar" class="fixed bottom-0 left-0 right-0 glass-heavy border-t border-gray-800 px-5 pt-3 pb-6 z-20 transition-all duration-200">
+    <div id="chat-container" class="flex-1 overflow-y-auto pt-20 pb-36 px-4 md:px-0 max-w-3xl mx-auto w-full space-y-6 custom-scroll scroll-smooth"></div>
+
+    <div id="bottom-bar" class="fixed bottom-0 left-0 right-0 glass-heavy border-t border-gray-800 p-3 pb-5 z-20 transition-all duration-300">
         <div class="max-w-3xl mx-auto flex flex-col gap-3">
+            <div class="flex justify-center gap-6 pb-1 opacity-60 hover:opacity-100 transition duration-300">
+                <button onclick="quickAction('Suggest a creative idea')" class="text-[10px] text-gray-400 hover:text-purple-400 uppercase font-bold tracking-widest flex items-center gap-1.5"><i class="ri-lightbulb-flash-line"></i> Idea</button>
+                <button onclick="quickAction('Improve the text above')" class="text-[10px] text-gray-400 hover:text-blue-400 uppercase font-bold tracking-widest flex items-center gap-1.5"><i class="ri-edit-circle-line"></i> Refine</button>
+                <button onclick="quickAction('Continue the story')" class="text-[10px] text-gray-400 hover:text-green-400 uppercase font-bold tracking-widest flex items-center gap-1.5"><i class="ri-arrow-right-circle-line"></i> Next</button>
+            </div>
+
             <div class="flex items-end gap-2 relative bg-gray-900/80 p-1.5 rounded-[24px] border border-gray-800 shadow-xl ring-1 ring-white/5 focus-within:ring-blue-500/50 focus-within:border-blue-500/50 transition-all duration-300">
-                <textarea id="user-input" rows="1" class="w-full bg-transparent text-gray-100 px-3 py-2.5 focus:outline-none resize-none overflow-hidden max-h-48 text-sm placeholder-gray-600 font-medium leading-relaxed" placeholder="Type a message..."></textarea>
-                <button id="send-btn" onclick="sendMessage()" class="h-10 w-10 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-900/20 transition-all transform hover:scale-105 active:scale-95 btn-press">
+                <button id="mic-btn" class="h-10 w-10 rounded-full text-gray-400 hover:text-white hover:bg-gray-800 flex items-center justify-center shrink-0 transition"><i class="ri-mic-line text-lg"></i></button>
+                <textarea id="user-input" rows="1" class="w-full bg-transparent text-gray-100 px-2 py-2.5 focus:outline-none resize-none overflow-hidden max-h-48 text-sm placeholder-gray-600 font-medium" placeholder="Message System..."></textarea>
+                <button id="send-btn" class="h-10 w-10 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-900/20 transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 btn-press">
                     <i class="ri-arrow-up-line text-xl"></i>
                 </button>
             </div>
         </div>
+    </div>
+
+    <div id="floating-menu" class="fixed bottom-36 right-6 z-30 flex flex-col items-end gap-3 pointer-events-none transition-transform duration-300">
+        <div id="floating-items" class="flex flex-col gap-3 items-end mb-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none scale-95 origin-bottom-right">
+            <button id="float-new-btn" class="bg-gray-800 hover:bg-gray-700 text-gray-200 p-2 rounded-full shadow-lg border border-gray-700 w-11 h-11 flex items-center justify-center pointer-events-auto transition hover:scale-110" title="New Chat"><i class="ri-chat-new-line text-lg"></i></button>
+            <button id="float-voice-btn" class="bg-gray-800 hover:bg-gray-700 text-gray-200 p-2 rounded-full shadow-lg border border-gray-700 w-11 h-11 flex items-center justify-center pointer-events-auto transition hover:scale-110" title="Toggle Voice"><i class="ri-volume-mute-line text-lg" id="float-voice-icon"></i></button>
+        </div>
+        <button id="float-toggle-btn" class="bg-blue-600 hover:bg-blue-500 text-white w-14 h-14 rounded-full shadow-2xl shadow-blue-900/50 flex items-center justify-center transition-all hover:scale-110 active:scale-95 pointer-events-auto group border border-blue-400/30">
+            <i class="ri-add-line text-3xl transition-transform duration-300 group-hover:rotate-90"></i>
+        </button>
     </div>
 
     <div id="panel-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm hidden transition-opacity duration-300 opacity-0" onclick="togglePanel(false)"></div>
@@ -155,55 +175,62 @@
         
         <div class="flex items-center justify-between px-6 py-5 shrink-0 border-b border-gray-900 bg-gray-950">
             <h2 class="text-lg font-bold text-gray-100 flex items-center gap-2">Control Center</h2>
-            <button onclick="togglePanel(false)" class="text-gray-500 hover:text-white bg-gray-900 hover:bg-gray-800 rounded-full w-8 h-8 flex items-center justify-center transition hover:rotate-90 duration-300 btn-press"><i class="ri-close-line text-xl"></i></button>
+            <button onclick="togglePanel(false)" class="text-gray-500 hover:text-white bg-gray-900 hover:bg-gray-800 rounded-full w-8 h-8 flex items-center justify-center transition btn-press"><i class="ri-close-line text-xl"></i></button>
         </div>
 
         <div class="flex items-center px-4 border-b border-gray-900 gap-1 text-xs font-medium mt-2 shrink-0 overflow-x-auto no-scrollbar">
-            <button class="tab-btn flex-1 py-3 text-center rounded-t-lg transition relative text-blue-400 active-tab btn-press" data-tab="model">Model</button>
+            <button class="tab-btn flex-1 py-3 text-center rounded-t-lg transition relative text-blue-400 active-tab btn-press" data-tab="models">Models</button>
             <button class="tab-btn flex-1 py-3 text-center rounded-t-lg transition relative text-gray-500 hover:text-gray-300 btn-press" data-tab="lore">Lore</button>
-            <button class="tab-btn flex-1 py-3 text-center rounded-t-lg transition relative text-gray-500 hover:text-gray-300 btn-press" data-tab="data">Data</button>
+            <button class="tab-btn flex-1 py-3 text-center rounded-t-lg transition relative text-gray-500 hover:text-gray-300 btn-press" data-tab="data">Sessions</button>
+            <button class="tab-btn flex-1 py-3 text-center rounded-t-lg transition relative text-gray-500 hover:text-gray-300 btn-press" data-tab="system">System</button>
         </div>
 
         <div id="panel-content" class="flex-1 overflow-y-auto p-5 custom-scroll relative">
             
-            <div id="tab-model" class="space-y-6 fade-in">
-                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition animate-pop-in">
-                    <h3 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="ri-cpu-line"></i> Model Configuration</h3>
-                    <div class="space-y-3">
-                        <label class="text-[10px] text-gray-500 uppercase font-bold block pl-1">Primary API Key</label>
-                        <input type="password" id="primary-key-input" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white font-mono focus:border-blue-500 outline-none transition" placeholder="Paste key to auto-detect...">
+            <!-- MODELS TAB -->
+            <div id="tab-models" class="space-y-6 fade-in">
+                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2"><i class="ri-cloud-line"></i> Cloud API</h3>
+                        <span id="sync-status" class="text-[9px] font-bold text-gray-500">Static</span>
+                    </div>
+                    <div class="space-y-3 relative">
+                        <input type="password" id="cloud-key-primary" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white font-mono focus:border-blue-500 outline-none transition" placeholder="Primary API Key (Paste here to auto-detect)">
+                        <input type="password" id="cloud-key-backup" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white font-mono focus:border-blue-500 outline-none transition" placeholder="Backup API Key (Fallback)">
                         
-                        <label class="text-[10px] text-gray-500 uppercase font-bold block pl-1">Backup API Key (Optional)</label>
-                        <input type="password" id="backup-key-input" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white font-mono focus:border-blue-500 outline-none transition" placeholder="AIzaSy...">
-
-                        <label class="text-[10px] text-gray-500 uppercase font-bold block pl-1">Platform Provider</label>
-                        <div class="grid grid-cols-2 gap-2" id="prov-grid"></div>
-
-                        <div class="pt-1 flex flex-col gap-1">
-                            <span class="text-[9px] text-gray-500 uppercase tracking-wider pl-1">API Endpoint URL</span>
-                            <input type="text" id="api-url-input" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-blue-200 font-mono focus:border-blue-500 outline-none transition" placeholder="...">
+                        <div class="relative group">
+                             <input type="text" id="cloud-endpoint" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-blue-200 font-mono focus:border-blue-500 outline-none transition" placeholder="API Endpoint URL (Auto-filled)">
+                             <div class="absolute right-3 top-2.5 text-gray-600 text-[10px] pointer-events-none group-focus-within:text-blue-500">URL</div>
                         </div>
 
-                        <div class="flex flex-col border border-gray-800 rounded-xl p-2.5 bg-black/20 mt-1">
-                            <div class="flex justify-between items-center mb-1.5 px-1">
-                                <label class="text-[10px] font-bold text-gray-400 tracking-wide uppercase">Active Model</label>
-                                <span id="sync-status" class="text-[9px] font-bold text-gray-500">Static</span>
-                            </div>
-                            <div class="max-h-[120px] overflow-y-auto custom-scroll grid grid-cols-1 gap-1 p-1 border border-gray-800 rounded-lg bg-gray-950/40" id="model-list-box"></div>
+                        <div class="relative">
+                            <input type="text" id="cloud-model-id" onfocus="showModelSuggestions(true)" onblur="setTimeout(()=>showModelSuggestions(false), 200)" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white font-mono focus:border-blue-500 outline-none transition" placeholder="Model ID (e.g. google/gemini-2.0-flash)">
+                            <div id="model-suggestions" class="hidden absolute top-full left-0 right-0 mt-1 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-20 max-h-40 overflow-y-auto custom-scroll"></div>
                         </div>
                         
-                        <button onclick="saveModelSettings()" class="w-full py-2.5 bg-blue-600/10 border border-blue-600/30 text-blue-400 text-xs font-bold rounded-lg hover:bg-blue-600 hover:text-white transition mt-2 btn-press shadow-sm">Save Settings</button>
+                        <div class="flex items-center justify-between pt-2">
+                            <span class="text-xs text-gray-400">Auto-Detect Provider</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="auto-detect-toggle" class="sr-only peer" checked>
+                                <div class="w-10 h-5 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
+                            </label>
+                        </div>
+                        <button id="activate-cloud-btn" class="w-full py-2.5 bg-blue-600/10 border border-blue-600/30 text-blue-400 text-xs font-bold rounded-lg hover:bg-blue-600 hover:text-white transition btn-press">Use Cloud Model</button>
                     </div>
                 </div>
-                
-                <div class="bg-blue-900/5 p-4 rounded-xl border border-blue-500/20 text-blue-300 text-[10px] italic leading-relaxed animate-fade-in">
-                    Tip: Use the Lore tab to set global AI instructions and manage your automated Story Recap.
+
+                <div>
+                    <div class="flex justify-between items-end mb-3 px-1">
+                        <h3 class="text-xs font-bold text-green-500 uppercase tracking-wider flex items-center gap-2"><i class="ri-hard-drive-2-line"></i> Local (WebLLM)</h3>
+                        <span id="ram-badge" class="text-[9px] bg-gray-900 text-gray-500 px-2 py-1 rounded border border-gray-800 font-mono">Checking RAM...</span>
+                    </div>
+                    <div id="offline-list" class="space-y-3"></div>
                 </div>
             </div>
 
+            <!-- LORE TAB (With Goldfish Mode & AI Instructions from Lite) -->
             <div id="tab-lore" class="hidden space-y-4 fade-in">
-                
-                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition animate-pop-in">
+                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-xs font-bold text-yellow-400 uppercase tracking-wider flex items-center gap-2"><i class="ri-fish-line"></i> Goldfish Mode</h3>
                         <label class="relative inline-flex items-center cursor-pointer">
@@ -211,102 +238,147 @@
                             <div class="w-9 h-5 bg-black/50 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-yellow-500/80 peer-checked:after:bg-white border border-gray-700"></div>
                         </label>
                     </div>
-                    <p class="text-[10px] text-gray-500 leading-relaxed">When enabled, the chat log is never sent to the AI. Only the current message, lore, and AI instructions are sent.</p>
+                    <p class="text-[10px] text-gray-500 leading-relaxed">When enabled, the chat log and recap are never sent to the AI. Only the current message, lore, and AI instructions are sent.</p>
                 </div>
 
-                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition animate-pop-in">
+                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition">
                     <h3 class="text-xs font-bold text-green-400 uppercase tracking-wider mb-2 flex items-center gap-2"><i class="ri-history-line"></i> Story Recap</h3>
-                    <p class="text-[10px] text-gray-500 mb-2 leading-relaxed">The AI automatically summarizes your past 20 messages here to remember older context while keeping API costs low.</p>
+                    <p class="text-[10px] text-gray-500 mb-2 leading-relaxed">Automatically maintains a rolling 1–3 paragraph recap of your past 20 messages (Cast & Timeline) to keep memory intact.</p>
                     <textarea id="story-recap-input" class="w-full h-32 bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white resize-none focus:border-green-500 outline-none transition custom-scroll" placeholder="Story recap will appear here..."></textarea>
                     <button onclick="saveRecap()" class="w-full py-2 bg-green-600/10 border border-green-600/20 text-green-400 text-xs font-bold rounded-lg hover:bg-green-600 hover:text-white transition mt-2 btn-press">Save Recap Manually</button>
                 </div>
 
-                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition animate-pop-in">
+                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition">
                     <h3 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2 flex items-center gap-2"><i class="ri-robot-line"></i> AI Instructions</h3>
-                    <textarea id="ai-instruct-input" class="w-full h-32 bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white resize-none focus:border-blue-500 outline-none transition" placeholder="How should the AI behave?"></textarea>
+                    <textarea id="ai-instruct-input" class="w-full h-28 bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white resize-none focus:border-blue-500 outline-none transition custom-scroll" placeholder="How should the AI behave for this story?"></textarea>
                     <button onclick="saveInstructions()" class="w-full py-2 bg-blue-600/10 border border-blue-600/20 text-blue-400 text-xs font-bold rounded-lg hover:bg-blue-600 hover:text-white transition mt-2 btn-press">Update Instructions</button>
                 </div>
-
-                <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition animate-pop-in">
-                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="ri-brain-line"></i> Add / Edit Lore</h3>
-                    <input id="lore-name-input" type="text" placeholder="Name (e.g., Cinder Hut, The Hut, Hut)" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white mb-2 focus:border-purple-500 outline-none transition">
-                    <textarea id="lore-desc-input" placeholder="Description" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white h-24 resize-none focus:border-purple-500 outline-none mb-3 transition"></textarea>
-                    <button onclick="addLore()" class="w-full py-2 bg-purple-600/10 border border-purple-600/30 text-purple-400 text-xs font-bold rounded-lg hover:bg-purple-600 hover:text-white transition btn-press">Add to Context</button>
+                
+                 <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800">
+                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3" id="lore-header-text">Create Persona Card</h3>
+                    <input id="lore-name-input" type="text" placeholder="Character Name or Aliases (comma separated)" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white mb-2 focus:border-purple-500 outline-none">
+                    <textarea id="lore-desc-input" placeholder="Details (Personality, Appearance, Secret)" class="w-full bg-black/50 border border-gray-800 rounded-lg p-2.5 text-xs text-white h-24 resize-none focus:border-purple-500 outline-none mb-3"></textarea>
+                    <div class="flex gap-2">
+                        <button id="cancel-lore-btn" class="hidden w-1/3 py-2 bg-gray-800 border border-gray-700 text-gray-400 text-xs font-bold rounded-lg hover:bg-gray-700 transition">Cancel</button>
+                        <button id="add-lore-btn" class="flex-1 py-2 bg-purple-600/10 border border-purple-600/30 text-purple-400 text-xs font-bold rounded-lg hover:bg-purple-600 hover:text-white transition btn-press">Add to Context</button>
+                    </div>
                 </div>
                 <div id="lore-list" class="space-y-2 pb-4"></div>
             </div>
 
+            <!-- SESSIONS / DATA TAB -->
             <div id="tab-data" class="hidden space-y-4 fade-in">
-                <button onclick="createNewSession()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl text-xs font-bold shadow-lg transition btn-press animate-pop-in">+ New Session</button>
-                
-                <div class="bg-gray-900/30 rounded-xl p-2 border border-gray-800 min-h-[250px] animate-fade-in">
-                    <h4 class="text-[10px] text-gray-500 uppercase font-bold p-2">Your Stories</h4>
+                <button onclick="createSession()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl text-xs font-bold shadow-lg transition btn-press">+ New Session</button>
+                <div class="relative">
+                    <i class="ri-search-line absolute left-3 top-2.5 text-gray-500 text-sm"></i>
+                    <input type="text" id="session-search" oninput="renderSessions()" placeholder="Filter chats..." class="w-full bg-gray-900 border border-gray-800 rounded-lg pl-9 pr-3 py-2 text-sm text-gray-300 focus:border-blue-500 outline-none transition">
+                </div>
+                <div class="bg-gray-900/30 rounded-xl p-2 border border-gray-800 min-h-[250px]">
                     <div id="session-list" class="max-h-[350px] overflow-y-auto space-y-1 p-1 custom-scroll"></div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3 pt-2">
-                    <button onclick="forceLoadPresets()" class="bg-indigo-900/20 hover:bg-indigo-900/40 text-indigo-300 py-3 rounded-xl text-xs font-medium border border-indigo-500/20 flex flex-col items-center gap-1 transition btn-press"><i class="ri-book-read-line text-lg"></i> Load Presets</button>
-                    <button onclick="copyToClipboard()" class="bg-green-900/20 hover:bg-green-900/40 text-green-300 py-3 rounded-xl text-xs font-medium border border-green-500/20 flex flex-col items-center gap-1 transition btn-press"><i class="ri-folders-line text-lg"></i> Backup All</button>
+                    <button id="load-presets-btn" onclick="forceLoadPresets()" class="bg-indigo-900/20 hover:bg-indigo-900/40 text-indigo-300 py-3 rounded-xl text-xs font-medium border border-indigo-500/20 flex flex-col items-center gap-1 transition btn-press"><i class="ri-book-read-line text-lg"></i> Load Presets</button>
+                    <button id="export-btn" onclick="copyBackupToClipboard()" class="bg-green-900/20 hover:bg-green-900/40 text-green-300 py-3 rounded-xl text-xs font-medium border border-green-500/20 flex flex-col items-center gap-1 transition btn-press"><i class="ri-folders-line text-lg"></i> Backup All</button>
+                </div>
+                <div class="bg-gray-900/40 p-3 rounded-xl border border-gray-800">
+                    <textarea id="inline-import-area" class="w-full h-20 bg-black/50 text-[10px] text-gray-400 p-2 rounded mb-2 border border-gray-800 outline-none focus:border-blue-500" placeholder="Paste session/full backup JSON here..."></textarea>
+                    <button onclick="processImport($('inline-import-area').value)" class="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 py-2 rounded text-xs font-bold btn-press">Import Data</button>
+                </div>
+            </div>
+            
+            <!-- SYSTEM TAB -->
+            <div id="tab-system" class="hidden space-y-6 fade-in">
+                <div class="bg-gray-900 rounded-xl p-5 border border-gray-800">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-400 text-xs font-bold uppercase tracking-wider">Context Limit</span>
+                        <span id="ctx-label" class="text-blue-400 font-mono font-bold text-xs">SAFE</span>
+                    </div>
+                    <input type="range" id="ctx-slider" min="0" max="2" step="1" value="1" class="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-blue-600 mb-2">
+                    <div class="flex justify-between text-[9px] text-gray-500 font-mono mb-3"><span>MINIMAL</span><span>SAFE</span><span>ULTIMATE</span></div>
+                    <p id="ctx-desc" class="text-[11px] text-gray-500 leading-relaxed border-t border-gray-800 pt-3">Safe 'Sweet Spot'. 4k tokens. Recommended.</p>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Global Default System Persona</label>
+                    <textarea id="system-prompt-input" class="w-full h-40 bg-gray-900 border border-gray-800 rounded-xl p-3 text-xs text-gray-300 focus:border-blue-500 outline-none resize-none font-mono leading-relaxed custom-scroll" placeholder="You are a helpful AI assistant..."></textarea>
+                </div>
+                <div class="space-y-3 bg-gray-900/40 p-4 rounded-xl border border-gray-800">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-gray-400 uppercase font-semibold">Temperature</span>
+                        <span id="temp-val" class="text-blue-400 font-mono">0.7</span>
+                    </div>
+                    <input type="range" id="temp-slider" min="0" max="1" step="0.1" value="0.7" class="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                    <div class="flex justify-between text-[9px] text-gray-500 font-mono"><span>PRECISE</span><span>BALANCED</span><span>CREATIVE</span></div>
                 </div>
                 
-                <div class="bg-gray-900/40 p-3 rounded-xl border border-gray-800 animate-fade-in">
-                    <textarea id="import-area" class="w-full h-20 bg-black/50 text-[10px] text-gray-400 p-2 rounded mb-2 border border-gray-800" placeholder="Paste session/full backup JSON here..."></textarea>
-                    <button onclick="processImport()" class="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 py-2 rounded text-xs font-bold btn-press">Import Data</button>
-                </div>
-
-                <div class="bg-red-900/10 rounded-xl p-4 border border-red-900/20 animate-pop-in">
+                <div class="bg-red-900/10 rounded-xl p-4 border border-red-900/20">
                     <h3 class="text-xs font-bold text-red-400 uppercase tracking-wider mb-2 flex items-center gap-2"><i class="ri-refresh-line"></i> System Reset</h3>
-                    <p class="text-[10px] text-gray-500 mb-3 leading-relaxed italic">Wipes all stored sessions, lore items, and API configurations permanently.</p>
-                    <button onclick="factoryReset()" class="w-full py-2 bg-red-900/20 border border-red-900/40 text-red-400 text-[10px] font-bold rounded-lg hover:bg-red-600 hover:text-white transition btn-press">Factory Reset</button>
+                    <p class="text-[10px] text-gray-500 mb-3 leading-relaxed italic">Permanently wipe all PWA data, local models, cached API models, and sessions.</p>
+                    <button id="wipe-data-btn" class="w-full py-3 text-xs text-red-400 border border-red-900/30 bg-red-900/10 rounded-xl hover:bg-red-900/20 transition font-bold uppercase tracking-wider btn-press">Factory Reset</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <div id="loading-overlay" class="fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center p-8 hidden text-center backdrop-blur-xl transition-opacity duration-300">
+        <div class="w-16 h-16 border-2 border-gray-800 border-t-blue-500 rounded-full animate-spin mb-6"></div>
+        <h2 class="text-2xl font-bold text-white mb-2 tracking-tight" id="loader-title">Initializing</h2>
+        <p class="text-gray-400 text-sm max-w-xs mb-8" id="loader-text">Please wait...</p>
+        <div class="w-64 bg-gray-800 rounded-full h-1.5 overflow-hidden loader-bar-bg"><div id="loader-bar" class="bg-blue-500 h-full transition-all duration-300 w-0 shadow-[0_0_10px_rgba(59,130,246,0.5)]"></div></div>
+        <button id="cancel-load-btn" class="mt-8 text-gray-500 hover:text-white text-xs uppercase tracking-widest font-bold">Cancel</button>
+    </div>
+
     <div id="toast-container" class="fixed top-20 right-4 z-[110] flex flex-col gap-2 pointer-events-none"></div>
 
-    <script>
-        window.addEventListener('offline', () => {
-            showToast("You are offline. Please check your connection.", "error");
-        });
+    <script type="module">
+        import * as webllm from "https://esm.run/@mlc-ai/web-llm";
+        import { get, set, del } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm';
 
-        window.addEventListener('online', () => {
-            showToast("Connection restored!", "success");
-        });
+        // --- CONSTANTS ---
+        const DB_KEY = 'cwai_pro_1_7_db';
+        const OFFLINE_MODELS = [
+            { id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC", name: "Qwen 2.5 0.5B", reqRam: 1, tags: ["Ultra-Light", "Alibaba"], limits: [1024, 4096, 32768] },
+            { id: "TinyLlama-1.1B-Chat-v0.4-q4f32_1-MLC-1k", name: "TinyLlama 1.1B", reqRam: 2, tags: ["Fast", "Light"], limits: [1024, 2048, 2048] },
+            { id: "gemma-2-2b-it-q4f32_1-MLC", name: "Gemma 2 2B", reqRam: 4, tags: ["Balanced", "Google"], limits: [2048, 4096, 8192] },
+            { id: "Llama-3.2-3B-Instruct-q4f16_1-MLC", name: "Llama 3.2 3B", reqRam: 6, tags: ["Smart", "Meta"], limits: [2048, 4096, 128000] },
+            { id: "Mistral-7B-Instruct-v0.3-q4f16_1-MLC", name: "Mistral 7B", reqRam: 8, tags: ["Creative", "Heavy"], limits: [2048, 4096, 32768] }
+        ];
 
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                .then(reg => console.log('Service Worker registered successfully'))
-                .catch(err => console.error('Service Worker registration failed:', err));
-            });
-        }
-
-        const PROVIDERS = {
-            google: { url: "https://generativelanguage.googleapis.com/v1beta/models", models: ["gemini-2.5-flash", "gemini-2.0-flash-lite-preview-02-05", "gemini-1.5-flash", "gemini-1.5-pro"] },
-            openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", models: ["google/gemini-2.0-flash-001", "meta-llama/llama-3.2-3b-instruct", "anthropic/claude-3.5-haiku"] },
-            openai: { url: "https://api.openai.com/v1/chat/completions", models: ["gpt-4o-mini", "gpt-4o", "gpt-3.5-turbo"] },
-            deepseek: { url: "https://api.deepseek.com/chat/completions", models: ["deepseek-chat", "deepseek-coder"] }
+        const CLOUD_PROVIDERS = {
+            google: {
+                url: "https://generativelanguage.googleapis.com/v1beta/models",
+                models: ["gemini-2.5-flash", "gemini-2.0-flash-lite-preview-02-05", "gemini-2.0-flash", "gemini-1.5-pro", "gemini-1.5-flash"]
+            },
+            openrouter: {
+                url: "https://openrouter.ai/api/v1/chat/completions",
+                models: ["google/gemini-2.0-flash-001", "anthropic/claude-3.5-haiku", "meta-llama/llama-3.2-3b-instruct", "deepseek/deepseek-r1"]
+            },
+            openai: {
+                url: "https://api.openai.com/v1/chat/completions",
+                models: ["gpt-4o-mini", "gpt-4o", "gpt-3.5-turbo"]
+            },
+            deepseek: {
+                url: "https://api.deepseek.com/chat/completions",
+                models: ["deepseek-chat", "deepseek-coder"]
+            }
         };
 
-        let sessions = JSON.parse(localStorage.getItem('cw_sessions')) || {};
-        let activeId = localStorage.getItem('cw_active_id');
-        let apiConfig = JSON.parse(localStorage.getItem('cw_config')) || { primary: '', backup: '', url: '', provider: 'google', model: 'gemini-2.0-flash-lite-preview-02-05', cachedModels: {}, lastSync: {} };
-        let lastApiCallTime = parseInt(localStorage.getItem('cw_last_api_call')) || 0;
+        let state = {
+            sessions: {}, currentSessionId: null,
+            cloud: { 
+                primary: "", backup: "", targetModel: "", endpoint: "", autoDetect: true,
+                lastDiscovery: { openrouter: 0, google: 0, openai: 0 },
+                cachedModels: { openrouter: [], google: [], openai: [] }
+            },
+            settings: { activeModelId: null, temperature: 0.7, tts: false, contextStrategy: 1 },
+            downloadedModels: []
+        };
+        let engine = null, isDownloading = false, modelLoaded = false, editingLoreIndex = -1, loadedModelId = null;
+        let deviceRam = navigator.deviceMemory || 4;
         let isEditingChat = false;
+        let lastApiCallTime = parseInt(localStorage.getItem('cwai_last_api_call')) || 0;
         let keySyncDebounceTimer = null;
+        let modalCallback = null;
         
-        if (!apiConfig.provider) apiConfig.provider = 'google';
-        if (!apiConfig.model) apiConfig.model = 'gemini-2.0-flash-lite-preview-02-05';
-        if (!apiConfig.cachedModels) apiConfig.cachedModels = {};
-        if (!apiConfig.lastSync) apiConfig.lastSync = {};
-
-        if (!activeId || !sessions[activeId]) {
-            const newId = Date.now().toString();
-            sessions[newId] = { id: newId, name: "New Story", history: [], lore: [], instructions: "", recap: "", lastRecapCount: 0, lastSummarizedIndex: 0, goldfishMode: false, lastUpdated: Date.now() };
-            activeId = newId;
-        }
-        let state = sessions[activeId];
         const $ = (id) => document.getElementById(id);
 
         function escapeHtml(str) {
@@ -317,148 +389,26 @@
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
         }
-        
-        function showToast(msg, type = 'info') {
-            const el = document.createElement('div');
-            const styles = { 
-                error: 'bg-red-500/10 border-red-500/50 text-red-200', 
-                success: 'bg-green-500/10 border-green-500/50 text-green-200', 
-                info: 'bg-blue-500/10 border border-blue-500/50 text-blue-200 backdrop-blur-md',
-                warning: 'bg-yellow-500/10 border border-yellow-500/50 text-yellow-200 backdrop-blur-md'
-            };
-            
-            el.className = `p-3 rounded-lg border text-xs shadow-xl backdrop-blur animate-slide-in pointer-events-auto flex items-center gap-2 transform transition-all duration-300 ${styles[type]||styles.info}`;
-            
-            let iconClass = 'ri-information-line';
-            if(type === 'error') iconClass = 'ri-error-warning-line';
-            if(type === 'success') iconClass = 'ri-checkbox-circle-line';
-            if(type === 'warning') iconClass = 'ri-alert-line';
-            if(msg === 'Saving Recap...') iconClass = 'ri-loader-4-line animate-spin';
 
-            el.innerHTML = `<i class="${iconClass} text-base"></i> <span class="font-medium">${msg}</span>`;
-            $('toast-container').appendChild(el);
-            setTimeout(() => { el.style.opacity='0'; el.style.transform='translateX(20px)'; setTimeout(()=>el.remove(), 300); }, 3000);
-        }
-
-        function detectProviderPattern(key) {
-            if(key.startsWith("AIza")) return "google";
-            if(key.startsWith("sk-or-")) return "openrouter";
-            if(key.startsWith("sk-proj-") || (key.startsWith("sk-") && key.length > 40)) return "openai";
-            if(key.startsWith("sk-")) return "deepseek";
-            return apiConfig.provider;
-        }
-
-        async function detectAndAutoSync(key) {
-            if(!key) return;
-            let detected = detectProviderPattern(key);
-            apiConfig.provider = detected;
-            apiConfig.url = PROVIDERS[detected].url;
-            $('api-url-input').value = apiConfig.url;
-            localStorage.setItem('cw_config', JSON.stringify(apiConfig));
-            renderProviderGrid();
-            await triggerCloudSync(detected, key);
-        }
-
-        async function triggerCloudSync(prov, key) {
-            if(!key || prov === "deepseek") return;
-            let now = Date.now();
-            if(now - (apiConfig.lastSync[prov] || 0) < 3600000 && apiConfig.cachedModels[prov]?.length) {
-                renderModelList();
-                return;
-            }
-            fontStatus("Syncing...", "text-yellow-400");
-            try {
-                let fetchedIds = [];
-                if(prov === "openrouter") {
-                    let res = await fetch("https://openrouter.ai/api/v1/models", { headers: { Authorization: `Bearer ${key}` } });
-                    let json = await res.json();
-                    fetchedIds = json.data.map(m => m.id);
-                } else if(prov === "google") {
-                    let res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
-                    let json = await res.json();
-                    fetchedIds = json.models.map(m => m.name.replace("models/", ""));
-                } else if(prov === "openai") {
-                    let res = await fetch("https://api.openai.com/v1/models", { headers: { Authorization: `Bearer ${key}` } });
-                    let json = await res.json();
-                    fetchedIds = json.data.map(m => m.id);
-                }
-                if(fetchedIds && fetchedIds.length) {
-                    apiConfig.cachedModels[prov] = fetchedIds;
-                    apiConfig.lastSync[prov] = now;
-                    localStorage.setItem('cw_config', JSON.stringify(apiConfig));
-                    if(!fetchedIds.includes(apiConfig.model)) apiConfig.model = fetchedIds[0];
-                    localStorage.setItem('cw_config', JSON.stringify(apiConfig));
-                    fontStatus("Synced", "text-green-400");
-                } else {
-                    fontStatus("Static", "text-gray-500");
-                }
-            } catch(e) {
-                console.error(e);
-                fontStatus("Sync Failed", "text-red-400");
-            }
-            renderModelList();
-            updateModelHeaderDisplay();
-        }
-
-        function fontStatus(text, cls) {
-            let s = $("sync-status");
-            if(s) {
-                s.innerText = text;
-                s.className = `text-[9px] font-bold ${cls}`;
-            }
-        }
-
-        function renderProviderGrid() {
-            let g = $("prov-grid");
-            g.innerHTML = "";
-            Object.keys(PROVIDERS).forEach(p => {
-                let b = document.createElement("button");
-                b.className = `py-1.5 px-2 rounded-xl text-[11px] font-bold text-center border transition-all btn-press ${apiConfig.provider === p ? 'bg-blue-600/20 border-blue-500/50 text-blue-400' : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-gray-200'}`;
-                b.innerText = p.toUpperCase();
-                b.onclick = () => {
-                    apiConfig.provider = p;
-                    let defaults = apiConfig.cachedModels[p]?.length ? apiConfig.cachedModels[p] : PROVIDERS[p].models;
-                    apiConfig.model = defaults[0] || "";
-                    apiConfig.url = PROVIDERS[p].url;
-                    $('api-url-input').value = apiConfig.url;
-                    localStorage.setItem('cw_config', JSON.stringify(apiConfig));
-                    renderProviderGrid();
-                    renderModelList();
-                    updateModelHeaderDisplay();
-                    if(apiConfig.primary) triggerCloudSync(p, apiConfig.primary);
-                };
-                g.appendChild(b);
-            });
-            $("api-url-input").value = apiConfig.url || PROVIDERS[apiConfig.provider].url;
-        }
-
-        function renderModelList() {
-            let box = $("model-list-box");
-            box.innerHTML = "";
-            let list = apiConfig.cachedModels[apiConfig.provider]?.length ? apiConfig.cachedModels[apiConfig.provider] : PROVIDERS[apiConfig.provider].models;
-            list.forEach(m => {
-                let b = document.createElement("button");
-                b.className = `text-left px-2 py-1.5 text-[11px] font-medium border-b border-gray-800/60 truncate w-full transition ${apiConfig.model === m ? 'bg-blue-600/20 text-blue-400 font-bold' : 'text-gray-300 hover:bg-white/5 active:bg-white/10'}`;
-                b.innerText = m;
-                b.onclick = () => {
-                    apiConfig.model = m;
-                    localStorage.setItem('cw_config', JSON.stringify(apiConfig));
-                    renderModelList();
-                    updateModelHeaderDisplay();
-                };
-                box.appendChild(b);
-            });
-        }
-
-        function updateModelHeaderDisplay() {
-            let d = $("model-display-name");
-            if(d) d.innerText = `${apiConfig.provider.toUpperCase()}: ${apiConfig.model}`;
+        function getMessageText(m) {
+            if (!m) return "";
+            if (typeof m.content === 'string') return m.content;
+            if (Array.isArray(m.parts) && m.parts[0]?.text) return m.parts[0].text;
+            if (typeof m.text === 'string') return m.text;
+            return "";
         }
 
         function normalizeSession(sess) {
             if (!sess.history && sess.chatHistory) sess.history = sess.chatHistory;
             if (!sess.history) sess.history = [];
-            if (sess.aiInstructions && !sess.instructions) sess.instructions = sess.aiInstructions;
+            // Normalize messages so both Lite (parts) and Pro (content) formats work cleanly
+            sess.history = sess.history.map(m => ({
+                role: (m.role === 'model' || m.role === 'assistant') ? 'assistant' : 'user',
+                content: getMessageText(m)
+            }));
+            if (sess.aiInstructions && !sess.system) sess.system = sess.aiInstructions;
+            if (sess.instructions && !sess.system) sess.system = sess.instructions;
+            if (sess.system === undefined) sess.system = "";
             if (sess.recap === undefined) sess.recap = "";
             if (sess.lastRecapCount === undefined || sess.lastRecapCount > sess.history.length) {
                 sess.lastRecapCount = sess.history.length;
@@ -470,23 +420,322 @@
                 sess.lastSummarizedIndex = sess.history.length;
             }
             if (sess.goldfishMode === undefined) sess.goldfishMode = false;
-            if (!sess.lastUpdated) sess.lastUpdated = parseInt(sess.id) || Date.now();
-            if (!Array.isArray(sess.lore) && typeof sess.lore === 'object') {
+            if (!sess.lastUpdated) sess.lastUpdated = sess.created || parseInt(sess.id) || Date.now();
+            if (!sess.created) sess.created = sess.lastUpdated;
+            if (!Array.isArray(sess.lore) && typeof sess.lore === 'object' && sess.lore !== null) {
                 let arr = [];
                 Object.values(sess.lore).forEach(v => { if (Array.isArray(v)) arr.push(...v); });
                 sess.lore = arr;
             }
-            if(!sess.lore) sess.lore = [];
+            if (!sess.lore) sess.lore = [];
+            if (!sess.settings) sess.settings = { ...state.settings };
             return sess;
         }
 
+        const ui = {
+            toast(msg, type='info') {
+                const el = document.createElement('div');
+                const styles = {
+                    error: 'bg-red-500/10 border-red-500/50 text-red-200',
+                    success: 'bg-green-500/10 border-green-500/50 text-green-200',
+                    info: 'bg-gray-800/90 border-gray-700 text-gray-200',
+                    warning: 'bg-yellow-500/10 border-yellow-500/50 text-yellow-200'
+                };
+                let iconClass = type === 'error' ? 'ri-error-warning-line' : (type === 'success' ? 'ri-checkbox-circle-line' : (type === 'warning' ? 'ri-alert-line' : 'ri-information-line'));
+                if (msg === 'Saving Recap...') iconClass = 'ri-loader-4-line animate-spin';
+                
+                el.className = `p-3 rounded-lg border text-xs shadow-xl backdrop-blur animate-slide-in pointer-events-auto flex items-center gap-2 transform transition-all duration-300 ${styles[type]||styles.info}`;
+                el.innerHTML = `<i class="${iconClass} text-base"></i> <span class="font-medium">${msg}</span>`;
+                $('toast-container').appendChild(el);
+                setTimeout(() => { el.style.opacity='0'; el.style.transform='translateX(20px)'; setTimeout(()=>el.remove(), 300); }, 3000);
+            },
+            showLoader(show, title, text) {
+                const l = $('loading-overlay');
+                if(show) { l.classList.remove('hidden'); requestAnimationFrame(() => l.classList.remove('opacity-0')); if(title)$('loader-title').textContent=title; if(text)$('loader-text').textContent=text; } 
+                else { l.classList.add('opacity-0'); setTimeout(() => l.classList.add('hidden'), 300); }
+            },
+            toggleFocus(active) {
+                document.body.classList.toggle('focus-active', active);
+                if(active) $('focus-exit-btn').classList.remove('hidden');
+                else $('focus-exit-btn').classList.add('hidden');
+            }
+        };
+
+        // --- CUSTOM MODALS (Ported from Lite) ---
+        window.openPromptModal = (title, desc, initial, cb) => {
+            $('modal-title').innerText = title;
+            $('modal-desc').innerText = desc;
+            $('modal-input').value = initial || '';
+            $('modal-input').classList.remove('hidden');
+            modalCallback = cb;
+            const b = $('modal-backdrop');
+            b.classList.remove('hidden'); b.classList.add('flex');
+            setTimeout(() => b.classList.add('opacity-100'), 10);
+        };
+        window.openConfirmModal = (title, desc, cb) => {
+            $('modal-title').innerText = title;
+            $('modal-desc').innerText = desc;
+            $('modal-input').classList.add('hidden');
+            modalCallback = cb;
+            const b = $('modal-backdrop');
+            b.classList.remove('hidden'); b.classList.add('flex');
+            setTimeout(() => b.classList.add('opacity-100'), 10);
+        };
+        window.closeModal = () => {
+            const b = $('modal-backdrop');
+            b.classList.remove('opacity-100');
+            setTimeout(() => { b.classList.add('hidden'); b.classList.remove('flex'); }, 300);
+            modalCallback = null;
+        };
+        $('modal-confirm').onclick = () => {
+            if (modalCallback) modalCallback($('modal-input').value);
+            window.closeModal();
+        };
+
+        // --- OFFLINE & UPDATE LOGIC ---
+        window.addEventListener('offline', () => ui.toast("You are offline. Local models active.", "warning"));
+        window.addEventListener('online', () => ui.toast("Connection restored!", "success"));
+
+        let refreshing = false;
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (refreshing) return;
+                refreshing = true;
+                ui.toast("Update installed! Refreshing...", "success");
+                setTimeout(() => window.location.reload(), 1500);
+            });
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                .then(reg => {
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                newWorker.postMessage('SKIP_WAITING');
+                            }
+                        });
+                    });
+                })
+                .catch(err => console.error('Service Worker registration failed:', err));
+            });
+        }
+
+        window.togglePanel = (show) => {
+            const p = $('control-panel'), b = $('panel-backdrop');
+            if(show) { b.classList.remove('hidden'); setTimeout(()=>b.classList.add('opacity-100'), 10); p.classList.remove('closed'); p.classList.add('open'); } 
+            else { b.classList.remove('opacity-100'); p.classList.remove('open'); p.classList.add('closed'); setTimeout(()=>b.classList.add('hidden'), 300); }
+        };
+
+        async function loadState() {
+            try {
+                $('ram-badge').textContent = `RAM: ~${deviceRam}GB`;
+                $('user-input').value = localStorage.getItem('cwai_draft') || '';
+
+                const data = (await get(DB_KEY)) || (await get('cwai_1_5_db'));
+                if (data) {
+                    state = { ...state, ...data, sessions: data.sessions || {}, cloud: { ...state.cloud, ...data.cloud } };
+                    Object.keys(state.sessions).forEach(k => state.sessions[k] = normalizeSession(state.sessions[k]));
+                }
+
+                if (!state.cloud.lastDiscovery) state.cloud.lastDiscovery = { openrouter: 0, google: 0, openai: 0 };
+                if (!state.cloud.cachedModels) state.cloud.cachedModels = { openrouter: [], google: [], openai: [] };
+
+                $('cloud-key-primary').value = state.cloud.primary || "";
+                $('cloud-key-backup').value = state.cloud.backup || "";
+                $('cloud-model-id').value = state.cloud.targetModel || "";
+                $('cloud-endpoint').value = state.cloud.endpoint || "";
+                $('auto-detect-toggle').checked = state.cloud.autoDetect;
+                
+                renderSessions();
+
+                if (!state.currentSessionId || !state.sessions[state.currentSessionId]) createSession();
+                else { 
+                    loadSessionSettings();
+                    const s = state.sessions[state.currentSessionId];
+                    $('story-recap-input').value = s.recap || "";
+                    $('ai-instruct-input').value = s.system || "";
+                    $('goldfish-toggle').checked = !!s.goldfishMode;
+                    renderChat(); 
+                    renderLore(); 
+                }
+                
+                updateHeader();
+                
+                const activeId = state.settings.activeModelId;
+                if(activeId && activeId !== 'cloud' && state.downloadedModels.includes(activeId)) {
+                    ui.toast("Restoring active model...", "info");
+                    await initEngine(activeId);
+                }
+                
+                setTimeout(scrollToBottom, 500);
+            } catch (e) { console.error(e); ui.toast("Load Error", "error"); }
+        }
+
+        // --- DYNAMIC AUTO DISCOVERY LOGIC ---
+        function setSyncStatus(text, cls) {
+            const s = $('sync-status');
+            if (s) { s.innerText = text; s.className = `text-[9px] font-bold ${cls}`; }
+        }
+
+        window.detectAndFill = async (key) => {
+            if(!key || !$('auto-detect-toggle').checked) return;
+            
+            let provider = 'openai'; 
+            let keyType = "Unknown";
+
+            if(key.startsWith('AIza')) { provider = 'google'; keyType = "Google Gemini"; }
+            else if(key.startsWith('sk-or-')) { provider = 'openrouter'; keyType = "OpenRouter"; }
+            else if(key.startsWith('sk-proj-') || (key.startsWith('sk-') && key.length > 40)) { provider = 'openai'; keyType = "OpenAI"; }
+            else if(key.startsWith('sk-')) { provider = 'deepseek'; keyType = "DeepSeek/Generic"; }
+
+            $('cloud-endpoint').value = CLOUD_PROVIDERS[provider].url;
+            state.cloud.primary = key;
+            state.cloud.endpoint = CLOUD_PROVIDERS[provider].url;
+            
+            const now = Date.now();
+            const oneHour = 60 * 60 * 1000;
+            
+            if (['openrouter', 'google', 'openai'].includes(provider)) {
+                if (now - (state.cloud.lastDiscovery[provider] || 0) > oneHour) {
+                    setSyncStatus("Syncing...", "text-yellow-400");
+                    try {
+                        let modelIds = [];
+                        if (provider === 'openrouter') {
+                            const res = await fetch("https://openrouter.ai/api/v1/models", { headers: { "Authorization": `Bearer ${key}` }});
+                            const json = await res.json();
+                            modelIds = json.data.map(m => m.id);
+                        } else if (provider === 'google') {
+                            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+                            const json = await res.json();
+                            modelIds = json.models.map(m => m.name.replace('models/', ''));
+                        } else if (provider === 'openai') {
+                            const res = await fetch("https://api.openai.com/v1/models", { headers: { "Authorization": `Bearer ${key}` } });
+                            const json = await res.json();
+                            modelIds = json.data.map(m => m.id);
+                        }
+                        
+                        state.cloud.cachedModels[provider] = modelIds;
+                        state.cloud.lastDiscovery[provider] = now;
+                        saveState();
+                        
+                        renderModelSuggestions(modelIds);
+                        setSyncStatus("Synced", "text-green-400");
+                        ui.toast(`Synced ${modelIds.length} models`, "success");
+                    } catch (e) {
+                        console.error("Auto-sync failed:", e);
+                        setSyncStatus("Sync Failed", "text-red-400");
+                        renderModelSuggestions(state.cloud.cachedModels[provider]?.length ? state.cloud.cachedModels[provider] : CLOUD_PROVIDERS[provider].models);
+                    }
+                } else {
+                    setSyncStatus("Synced", "text-green-400");
+                    renderModelSuggestions(state.cloud.cachedModels[provider]?.length ? state.cloud.cachedModels[provider] : CLOUD_PROVIDERS[provider].models);
+                }
+            } else {
+                setSyncStatus("Static", "text-gray-500");
+                renderModelSuggestions(CLOUD_PROVIDERS[provider].models);
+            }
+            
+            ui.toast(`Detected: ${keyType}`, "success");
+            showModelSuggestions(true);
+        };
+
+        function renderModelSuggestions(models) {
+            const list = $('model-suggestions');
+            list.innerHTML = models.map(m => 
+                `<div onclick="selectCloudModel('${m}')" class="px-3 py-2 text-xs text-gray-300 hover:bg-blue-600/20 hover:text-blue-300 cursor-pointer transition border-b border-gray-800 last:border-0">
+                    ${m}
+                 </div>`
+            ).join('');
+        }
+
+        window.selectCloudModel = (m) => { $('cloud-model-id').value = m; showModelSuggestions(false); };
+        window.showModelSuggestions = (show) => {
+            const el = $('model-suggestions');
+            if(show && el.children.length > 0) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        };
+
+        // --- GOLDFISH MODE, INSTRUCTIONS & RECAP (Ported from Lite) ---
+        window.toggleGoldfishMode = (enabled) => {
+            const session = state.sessions[state.currentSessionId];
+            if (!session) return;
+            session.goldfishMode = enabled;
+            saveState();
+            ui.toast(enabled ? "Goldfish Mode Enabled" : "Goldfish Mode Disabled", enabled ? "warning" : "info");
+        };
+
+        window.saveInstructions = () => {
+            const session = state.sessions[state.currentSessionId];
+            if (!session) return;
+            session.system = $('ai-instruct-input').value;
+            saveState();
+            ui.toast("Updated Instructions", "success");
+        };
+
+        window.saveRecap = () => {
+            if(state.currentSessionId) {
+                state.sessions[state.currentSessionId].recap = $('story-recap-input').value;
+                saveState();
+                ui.toast("Successfully saved!", "success");
+            }
+        };
+
+        async function generateRecap() {
+            const session = state.sessions[state.currentSessionId];
+            if (!session || session.goldfishMode) return;
+            const startIdx = Math.min(session.lastSummarizedIndex || 0, session.history.length);
+            const messagesToSummarize = session.history.slice(startIdx);
+            if (!messagesToSummarize.length) return;
+
+            ui.toast("Saving Recap...", "info");
+            
+            const textToSummarize = messagesToSummarize.map(m => `${m.role.toUpperCase()}: ${getMessageText(m)}`).join('\n\n');
+            const prompt = `Update the story recap below using the new messages. Write strictly in paragraph format, up to 3 paragraphs total (no bullet points or headers).
+
+- Paragraph 1 (Cast & World Ledger): Keep all previously established characters, AI-introduced NPCs/entities, relationships, key locations, important items, and active story rules. Do NOT drop existing names or details unless explicitly reversed in the story.
+- Paragraphs 2–3 (Story Timeline): Summarize major chronological events, character actions, decisions, and unresolved hooks from the prior recap and new messages.
+
+Previous Recap Context:
+${session.recap || "None."}
+
+New Messages to Integrate:
+${textToSummarize}`;
+            
+            const sysPrompt = "Maintain a high-retention rolling story memory in strictly 1 to 3 paragraphs, preserving every named character, AI-introduced entity, location, item, and major plot event.";
+            
+            try {
+                const activeId = state.settings.activeModelId;
+                let recapContent = "";
+                const msgs = [{ role: "system", content: sysPrompt }, { role: "user", content: prompt }];
+                
+                if (activeId === 'cloud') {
+                    recapContent = await callCloudWithFallback(msgs, false, 0.2);
+                } else if (engine && modelLoaded) {
+                    const res = await engine.chat.completions.create({ messages: msgs, temperature: 0.2 });
+                    recapContent = res.choices[0].message.content;
+                } else {
+                    throw new Error("No active model for recap.");
+                }
+                
+                if (recapContent) {
+                    session.recap = recapContent.trim();
+                    session.lastSummarizedIndex = session.history.length;
+                    if($('story-recap-input')) $('story-recap-input').value = session.recap;
+                    saveState();
+                    ui.toast("Successfully saved!", "success");
+                }
+            } catch (err) {
+                console.error("Auto-Recap failed:", err);
+                ui.toast("Failed to generate recap", "error");
+            }
+        }
+
+        // --- PLAIN TEXT CHAT EDITOR (Ported from Lite) ---
         function formatChatAsPlainText(history) {
             if (!history || history.length === 0) return "";
             return history.map(msg => {
-                const isUser = msg.role === 'user';
-                const roleLabel = isUser ? 'User' : 'AI';
-                const txt = msg.parts ? msg.parts[0].text : (msg.text || "");
-                return `${roleLabel}:\n${txt.trim()}`;
+                const roleLabel = msg.role === 'user' ? 'User' : 'AI';
+                return `${roleLabel}:\n${getMessageText(msg).trim()}`;
             }).join('\n\n---\n\n');
         }
 
@@ -498,162 +747,542 @@
             const matches = [];
             let match;
             while ((match = pattern.exec(text)) !== null) {
-                matches.push({
-                    roleStr: match[1].toLowerCase(),
-                    startIndex: match.index,
-                    headerEndIndex: pattern.lastIndex
-                });
+                matches.push({ roleStr: match[1].toLowerCase(), startIndex: match.index, headerEndIndex: pattern.lastIndex });
             }
 
             if (matches.length === 0) {
                 const parts = text.split(/\n[-*_]{3,}\n/).map(p => p.trim()).filter(Boolean);
                 if (parts.length > 1) {
-                    return parts.map((p, idx) => ({
-                        role: idx % 2 === 0 ? "user" : "model",
-                        parts: [{ text: p }]
-                    }));
-                } else {
-                    return [{ role: "user", parts: [{ text }] }];
+                    return parts.map((p, idx) => ({ role: idx % 2 === 0 ? "user" : "assistant", content: p }));
                 }
+                return [{ role: "user", content: text }];
             }
 
             const history = [];
             if (matches[0].startIndex > 0) {
                 const preText = text.substring(0, matches[0].startIndex).trim();
-                if (preText) {
-                    history.push({ role: "user", parts: [{ text: preText }] });
-                }
+                if (preText) history.push({ role: "user", content: preText });
             }
 
             for (let i = 0; i < matches.length; i++) {
                 const curr = matches[i];
-                const role = (curr.roleStr === "user" || curr.roleStr === "human") ? "user" : "model";
+                const role = (curr.roleStr === "user" || curr.roleStr === "human") ? "user" : "assistant";
                 const start = curr.headerEndIndex;
                 const end = (i + 1 < matches.length) ? matches[i + 1].startIndex : text.length;
-                let msgText = text.substring(start, end).trim();
-                msgText = msgText.replace(/\n[-*_]{3,}\s*$/, "").trim();
-                if (msgText) {
-                    history.push({ role, parts: [{ text: msgText }] });
-                }
+                let msgText = text.substring(start, end).trim().replace(/\n[-*_]{3,}\s*$/, "").trim();
+                if (msgText) history.push({ role, content: msgText });
             }
             return history;
         }
 
-        function togglePlaintextEditor(forceState) {
-            if (typeof forceState === 'boolean') {
-                isEditingChat = forceState;
-            } else {
-                isEditingChat = !isEditingChat;
-            }
+        window.togglePlaintextEditor = (forceState) => {
+            isEditingChat = typeof forceState === 'boolean' ? forceState : !isEditingChat;
             renderChat();
             if (isEditingChat) {
                 const area = $('plaintext-editor-area');
                 if (area) {
-                    area.value = formatChatAsPlainText(state.history);
+                    area.value = formatChatAsPlainText(state.sessions[state.currentSessionId]?.history || []);
                     area.focus();
                 }
             }
-        }
+        };
 
-        function savePlaintextEditor() {
+        window.savePlaintextEditor = () => {
             const area = $('plaintext-editor-area');
             if (!area) return;
+            const session = state.sessions[state.currentSessionId];
             const parsed = parsePlainTextChat(area.value);
-            state.history = parsed;
-            if ((state.lastRecapCount || 0) > state.history.length) {
-                state.lastRecapCount = state.history.length;
-            }
-            if ((state.lastSummarizedIndex || 0) > state.history.length) {
-                state.lastSummarizedIndex = state.history.length;
-            }
+            session.history = parsed;
+            if ((session.lastRecapCount || 0) > parsed.length) session.lastRecapCount = parsed.length;
+            if ((session.lastSummarizedIndex || 0) > parsed.length) session.lastSummarizedIndex = parsed.length;
             saveState();
             isEditingChat = false;
             renderChat();
-            renderSessionList();
-            showToast(`Saved chat (${parsed.length} messages)`, "success");
+            renderSessions();
+            ui.toast(`Saved chat (${parsed.length} messages)`, "success");
+        };
+
+        // --- LORE LOGIC ---
+        function renderLore() {
+            const l = $('lore-list'); l.innerHTML = '';
+            (state.sessions[state.currentSessionId]?.lore || []).forEach((c,i) => {
+                const d = document.createElement('div');
+                d.className = "bg-gray-800/50 p-2.5 rounded-lg flex justify-between border border-gray-700 mb-2 animate-pop-in";
+                d.innerHTML = `
+                    <div class="overflow-hidden flex-1 cursor-pointer">
+                        <div class="text-xs font-bold text-purple-400 flex items-center gap-2">${escapeHtml(c.name)}</div>
+                        <div class="text-[10px] text-gray-400 line-clamp-2">${escapeHtml(c.description)}</div>
+                    </div>
+                    <div class="flex items-center gap-1 ml-2">
+                        <button class="text-gray-500 hover:text-green-400 px-1" onclick="copyLore(${i})" title="Copy"><i class="ri-file-copy-line"></i></button>
+                        <button class="text-gray-500 hover:text-blue-400 px-1" onclick="editLore(${i})" title="Edit"><i class="ri-pencil-line"></i></button>
+                        <button class="text-gray-500 hover:text-red-400 px-1" onclick="delLore(${i})" title="Delete"><i class="ri-close-circle-line"></i></button>
+                    </div>`;
+                l.appendChild(d);
+            });
+            if(editingLoreIndex === -1) resetLoreForm();
         }
 
-        function createMessageElement(msg) {
-            const isUser = msg.role === 'user';
-            const text = msg.parts ? msg.parts[0].text : (msg.text || "");
+        window.editLore = (i) => {
+            const item = state.sessions[state.currentSessionId].lore[i];
+            $('lore-name-input').value = item.name;
+            $('lore-desc-input').value = item.description;
+            $('add-lore-btn').textContent = "Update Card";
+            $('cancel-lore-btn').classList.remove('hidden');
+            $('lore-header-text').textContent = "Editing Card";
+            editingLoreIndex = i;
+        };
+        
+        window.copyLore = (i) => {
+            const item = state.sessions[state.currentSessionId].lore[i];
+            navigator.clipboard.writeText(`Name: ${item.name}\nDescription: ${item.description}`);
+            ui.toast("Lore Copied");
+        };
+
+        function resetLoreForm() {
+            $('lore-name-input').value = '';
+            $('lore-desc-input').value = '';
+            $('add-lore-btn').textContent = "Add to Context";
+            $('cancel-lore-btn').classList.add('hidden');
+            $('lore-header-text').textContent = "Create Persona Card";
+            editingLoreIndex = -1;
+        }
+
+        $('add-lore-btn').onclick = () => {
+            const n = $('lore-name-input').value.trim(), d = $('lore-desc-input').value.trim();
+            if(!n) return;
+            const session = state.sessions[state.currentSessionId];
+            if(editingLoreIndex > -1) session.lore[editingLoreIndex] = { name: n, description: d };
+            else session.lore.push({ name: n, description: d });
+            saveState(); resetLoreForm(); renderLore();
+        };
+        $('cancel-lore-btn').onclick = resetLoreForm;
+        window.delLore = (i) => { state.sessions[state.currentSessionId].lore.splice(i,1); saveState(); renderLore(); };
+
+        // --- MODEL RENDERING ---
+        function updateContextUI(val) {
+            const labels = ["MINIMAL", "SAFE", "ULTIMATE"];
+            $('ctx-label').textContent = labels[val];
+            $('ctx-label').className = `font-mono font-bold text-xs ${val==2?'text-red-500':(val==1?'text-blue-400':'text-gray-400')}`;
+            state.settings.contextStrategy = parseInt(val);
+            if(state.currentSessionId && state.sessions[state.currentSessionId]) {
+                state.sessions[state.currentSessionId].settings = { ...state.settings };
+            }
+            saveState(); renderModels();
+        }
+
+        function renderModels() {
+             let html = "";
+             const strategy = state.settings.contextStrategy;
+             OFFLINE_MODELS.forEach(m => {
+                 const currentCtxLimit = m.limits[strategy];
+                 let effectiveReqRam = m.reqRam + (strategy === 2 && m.limits[2] > 8192 ? 2 : 0);
+                 const isSafe = deviceRam >= effectiveReqRam;
+                 const isDownloaded = state.downloadedModels.includes(m.id);
+                 const isActive = state.settings.activeModelId === m.id;
+
+                 let border = isActive ? 'border-green-500/50 bg-green-900/10' : (isSafe ? 'border-gray-700 bg-gray-900/20' : 'border-red-900/50 bg-red-900/5');
+                 let badge = isActive ? 'bg-green-900/30 text-green-300' : (isSafe ? 'bg-gray-800 text-gray-400' : 'bg-red-900/20 text-red-400');
+                 let warning = (strategy === 2 && currentCtxLimit > 10000) ? `<i class="ri-fire-fill text-orange-500 ml-1"></i>` : '';
+
+                 html += `
+                    <div class="p-3 rounded-xl border ${border} transition relative hover:border-opacity-100">
+                        <div class="flex justify-between items-center mb-1">
+                            <div>
+                                <div class="text-xs font-bold text-gray-200">${m.name}</div>
+                                <div class="flex flex-wrap gap-1 mt-1">
+                                    <span class="text-[9px] px-1.5 py-0.5 rounded border border-white/5 ${badge} font-mono">Req:${m.reqRam}GB</span>
+                                    <span class="text-[9px] px-1.5 py-0.5 rounded border border-gray-700 text-gray-400 font-mono">Ctx:${currentCtxLimit}${warning}</span>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                ${isDownloaded ? 
+                                    `<button class="w-8 h-8 rounded-full bg-gray-800 hover:bg-red-900/50 hover:text-red-400 flex items-center justify-center transition border border-gray-700" onclick="window.deleteLocal('${m.id}')"><i class="ri-delete-bin-line"></i></button>
+                                     <button class="px-4 py-1.5 text-xs font-bold rounded-lg transition shadow-lg ${isActive ? 'bg-green-600 text-white' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'}" onclick="window.setActive('${m.id}')">${isActive?'Active':'Load'}</button>` 
+                                    : `<button class="px-4 py-1.5 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition" onclick="window.downloadModel('${m.id}')"><i class="ri-download-cloud-line mr-1"></i> Get</button>`
+                                }
+                            </div>
+                        </div>
+                    </div>`;
+             });
+             $('offline-list').innerHTML = html;
+        }
+
+        async function initEngine(modelId) {
+            if (modelId === loadedModelId && engine && modelLoaded) {
+                 ui.toast("Model already ready", "success");
+                 return;
+            }
+            const m = OFFLINE_MODELS.find(x => x.id === modelId);
+            const limit = m.limits[state.settings.contextStrategy];
+            ui.showLoader(true, `Loading ${m.name}`, `Context: ${limit} tokens`);
+            try {
+                if (!engine) engine = new webllm.MLCEngine();
+                engine.setInitProgressCallback((r) => { $('loader-bar').style.width = (r.progress * 100) + '%'; $('loader-text').textContent = r.text; });
+                await engine.reload(modelId, { context_window_size: limit, temperature: parseFloat(state.settings.temperature) });
+                modelLoaded = true; 
+                loadedModelId = modelId; 
+                ui.toast(`Ready (${limit} ctx)`, "success");
+            } catch (e) { 
+                handleUnresponsive(e);
+            } finally { ui.showLoader(false); }
+        }
+
+        async function downloadModel(id) {
+            if(isDownloading) return; isDownloading = true;
+            ui.showLoader(true, "Downloading Model", "Connecting...");
+            try {
+                if (!engine) engine = new webllm.MLCEngine();
+                engine.setInitProgressCallback((r) => { $('loader-bar').style.width = (r.progress*100)+'%'; $('loader-text').textContent = r.text; });
+                await engine.reload(id);
+                if(!state.downloadedModels.includes(id)) state.downloadedModels.push(id);
+                await saveState(); renderModels(); ui.toast("Download Complete", "success");
+            } catch (e) { ui.toast("Error: " + e.message, "error"); } finally { ui.showLoader(false); isDownloading = false; }
+        }
+
+        // --- CHAT GENERATION & LITE FEATURES ---
+        window.quickAction = (text) => { $('user-input').value = text; $('user-input').focus(); };
+
+        async function generateResponse() {
+            const inputEl = $('user-input');
+            const btn = $('send-btn');
+            if (btn.disabled) return;
+            const txt = inputEl.value.trim();
+            if (!txt) return;
+
+            const session = state.sessions[state.currentSessionId];
+            const activeId = state.settings.activeModelId;
+
+            if(!activeId) { 
+                ui.toast("Select a model in settings", "error"); 
+                togglePanel(true); switchTab('models'); return; 
+            }
+            if(activeId !== 'cloud' && (!engine || !modelLoaded)) { 
+                ui.toast("Model not loaded", "error"); 
+                togglePanel(true); return; 
+            }
+
+            // 15-second cooldown for cloud API calls (Ported from Lite)
+            const prevApiCallTime = lastApiCallTime;
+            if (activeId === 'cloud') {
+                if (!navigator.onLine) { ui.toast("No internet connection.", "error"); return; }
+                const now = Date.now();
+                if (now - lastApiCallTime < 15000) {
+                    const remaining = Math.ceil((15000 - (now - lastApiCallTime)) / 1000);
+                    ui.toast(`Cooldown: Please wait ${remaining}s before sending.`, "warning");
+                    return;
+                }
+                lastApiCallTime = now;
+                localStorage.setItem('cwai_last_api_call', lastApiCallTime);
+            }
+
+            btn.disabled = true; 
+            inputEl.disabled = true;
+            btn.innerHTML = '<i class="ri-loader-4-line animate-spin"></i>';
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            inputEl.value = '';
+            inputEl.style.height = 'auto';
+            localStorage.setItem('cwai_draft', ''); 
+
+            session.history.push({ role: 'user', content: txt });
+            if (isEditingChat) isEditingChat = false;
+            renderChat(); 
+            
+            const aiBubbleId = 'msg-' + Date.now();
+            const c = $('chat-container');
             const div = document.createElement('div');
-            div.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} animate-enter-message mb-6`;
-            const renderedContent = isUser
-                ? `<div class="whitespace-pre-wrap break-words">${escapeHtml(text)}</div>`
-                : marked.parse(text);
-            div.innerHTML = `<div class="max-w-[90%] md:max-w-[85%] px-5 py-3.5 text-sm shadow-md leading-relaxed ${isUser ? 'msg-user' : 'msg-ai'}"><div class="prose prose-invert">${renderedContent}</div></div>`;
-
-            if (!isUser) {
-                div.querySelectorAll('pre').forEach(pre => {
-                    const codeBlock = pre.querySelector('code');
-                    if (codeBlock) hljs.highlightElement(codeBlock);
-                    const copyBtn = document.createElement('button');
-                    copyBtn.className = 'copy-code-btn';
-                    copyBtn.innerText = 'Copy';
-                    copyBtn.onclick = () => {
-                        const rawCode = codeBlock ? codeBlock.innerText : pre.innerText;
-                        navigator.clipboard.writeText(rawCode).then(() => {
-                            copyBtn.innerText = 'Copied!';
-                            setTimeout(() => { copyBtn.innerText = 'Copy'; }, 1500);
-                        });
-                    };
-                    pre.appendChild(copyBtn);
-                });
-            }
-            return div;
-        }
-
-        function appendMessageToDOM(msg) {
-            const container = $('chat-container');
-            if (!container.querySelector('[data-chat-top-bar]')) {
-                container.innerHTML = '';
-                const topBar = document.createElement('div');
-                topBar.dataset.chatTopBar = 'true';
-                topBar.className = 'flex justify-end pb-1';
-                topBar.innerHTML = `<button onclick="togglePlaintextEditor(true)" class="text-[11px] text-gray-500 hover:text-blue-400 flex items-center gap-1 transition btn-press py-1 px-2.5 rounded-lg hover:bg-gray-900/70 border border-transparent hover:border-gray-800"><i class="ri-edit-line"></i> Edit Chat (Plain Text)</button>`;
-                container.appendChild(topBar);
-            }
-            const msgEl = createMessageElement(msg);
-            container.appendChild(msgEl);
+            div.className = `flex w-full justify-start animate-enter-message mb-6`;
+            div.innerHTML = `<div id="${aiBubbleId}" class="max-w-[90%] md:max-w-[85%] px-5 py-3.5 text-sm shadow-md leading-relaxed msg-ai"><div class="flex gap-1 py-1"><span class="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce"></span><span class="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce delay-100"></span><span class="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce delay-200"></span></div></div>`;
+            c.appendChild(div);
             scrollToBottom();
-            return msgEl;
+
+            const resetUI = () => {
+                btn.disabled = false;
+                inputEl.disabled = false;
+                btn.innerHTML = '<i class="ri-arrow-up-line text-xl"></i>';
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                inputEl.focus();
+            };
+
+            try {
+                // Smart Lore Injection
+                let loreTxt = "";
+                if (Array.isArray(session.lore)) {
+                    session.lore.forEach(l => {
+                        const aliases = l.name.split(',').map(n => n.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(n => n);
+                        if (aliases.length > 0) {
+                            const regex = new RegExp(`\\b(${aliases.join('|')})\\b`, 'i');
+                            if (regex.test(txt)) loreTxt += `${l.name}: ${l.description}\n`;
+                        }
+                    });
+                }
+                
+                const recapTxt = (!session.goldfishMode && session.recap) ? `\nSTORY RECAP (Prior Events & Cast):\n${session.recap}\n` : "";
+                const baseInstructions = session.system || $('system-prompt-input').value || "You are a helpful creative assistant.";
+                const sys = `Instructions: ${baseInstructions}\n${recapTxt}\n${loreTxt ? "Contextual Lore Triggered:\n" + loreTxt : ""}`;
+                
+                // Goldfish mode vs 40-message rolling context window (Ported from Lite)
+                const contextWindow = session.goldfishMode ? [session.history[session.history.length - 1]] : session.history.slice(-40);
+                const msgs = [{ role: "system", content: sys }, ...contextWindow];
+
+                let fullContent = "";
+                if(activeId === 'cloud') {
+                    fullContent = await callCloudWithFallback(msgs, true);
+                    updateAiMessage(aiBubbleId, fullContent);
+                } else {
+                    const chunks = await engine.chat.completions.create({ messages: msgs, temperature: parseFloat(state.settings.temperature), stream: true });
+                    let counter = 0;
+                    for await (const chunk of chunks) {
+                        fullContent += chunk.choices[0]?.delta?.content || "";
+                        if(++counter % 2 === 0) updateAiMessage(aiBubbleId, fullContent, true);
+                    }
+                    updateAiMessage(aiBubbleId, fullContent);
+                }
+                session.history.push({ role: 'assistant', content: fullContent });
+                if (session.history.length === 2 && (session.name === "New Chat" || session.name === "New Story")) {
+                    session.name = txt.substring(0, 30) + (txt.length > 30 ? "..." : "");
+                    renderSessions();
+                }
+                await saveState();
+                renderChat(); 
+
+                if (!session.goldfishMode && session.history.length > 0 && (session.history.length - (session.lastRecapCount || 0) >= 20)) {
+                    session.lastRecapCount = session.history.length;
+                    await saveState();
+                    generateRecap();
+                }
+
+            } catch (e) {
+                session.history.pop(); 
+                if (activeId === 'cloud') {
+                    lastApiCallTime = prevApiCallTime;
+                    localStorage.setItem('cwai_last_api_call', lastApiCallTime);
+                }
+                renderChat(); 
+                inputEl.value = txt; 
+                localStorage.setItem('cwai_draft', txt);
+                handleUnresponsive(e);
+            } finally { 
+                resetUI();
+                scrollToBottom();
+            }
         }
 
+        async function callCloudWithFallback(messages, showWaitToast = false, tempOverride = null) {
+             const tryCall = async (key) => {
+                 if(!key) throw new Error("API Key Missing");
+                 const prov = detectProvider(key);
+                 let url, body, headers;
+                 const temp = tempOverride !== null ? tempOverride : parseFloat(state.settings.temperature);
+                 
+                 let baseEndpoint = state.cloud.endpoint;
+                 if(!baseEndpoint) {
+                    baseEndpoint = CLOUD_PROVIDERS[prov] ? CLOUD_PROVIDERS[prov].url : "https://openrouter.ai/api/v1/chat/completions";
+                 }
+
+                 if(prov === 'google') {
+                     const contents = messages.filter(m=>m.role!=='system').map(m=>({ role: m.role==='assistant'?'model':'user', parts: [{text: m.content}] }));
+                     const sys = messages.find(m=>m.role==='system')?.content;
+                     let mName = state.cloud.targetModel.includes('/') ? state.cloud.targetModel.split('/')[1] : (state.cloud.targetModel || "gemini-2.0-flash-lite-preview-02-05");
+                     if (baseEndpoint.includes(':generateContent')) url = `${baseEndpoint}?key=${key}`;
+                     else url = `${baseEndpoint}/${mName}:generateContent?key=${key}`;
+
+                     const payload = { contents, generationConfig: { temperature: temp } };
+                     if (sys) payload.system_instruction = { parts: [{ text: sys }] };
+                     body = JSON.stringify(payload);
+                     headers = {'Content-Type': 'application/json'};
+                 } else {
+                     url = baseEndpoint; 
+                     headers = { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' };
+                     if(prov === 'openrouter') { headers['HTTP-Referer'] = window.location.href; headers['X-Title'] = 'CWAI Pro 1.7'; }
+                     const cleanMessages = messages.map(m => ({ role: m.role==='model'?'assistant':m.role, content: m.content }));
+                     body = JSON.stringify({ model: state.cloud.targetModel || 'gpt-4o-mini', messages: cleanMessages, temperature: temp });
+                 }
+
+                 const controller = new AbortController();
+                 const waitToast = showWaitToast ? setTimeout(() => ui.toast("Please wait...", "info"), 15000) : null;
+                 const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+                 try {
+                     const res = await fetch(url, { method: 'POST', headers, body, signal: controller.signal });
+                     if (waitToast) clearTimeout(waitToast);
+                     clearTimeout(timeoutId);
+                     const d = await res.json();
+                     if(!res.ok || d.error) throw new Error(d.error?.message || `HTTP Error ${res.status}`);
+                     return prov === 'google' ? d.candidates[0].content.parts[0].text : d.choices[0].message.content;
+                 } catch (e) {
+                     if (waitToast) clearTimeout(waitToast);
+                     clearTimeout(timeoutId);
+                     if (e.name === 'AbortError') throw new Error('Request timed out (30s)');
+                     throw e;
+                 }
+             };
+
+             const primary = (state.cloud.primary || "").trim();
+             const backup = (state.cloud.backup || "").trim();
+             if (primary) {
+                 try { return await tryCall(primary); }
+                 catch(e) {
+                     if (backup && backup !== primary) {
+                         ui.toast("Primary key failed. Switching to backup...", "warning");
+                         return await tryCall(backup);
+                     }
+                     throw e;
+                 }
+             } else if (backup) {
+                 return await tryCall(backup);
+             } else {
+                 throw new Error("API Key Missing");
+             }
+        }
+
+        function handleUnresponsive(e) {
+            ui.toast("Model Error: " + e.message, "error");
+            if(!state.settings.activeModelId) { togglePanel(true); switchTab('models'); }
+            updateHeader();
+        }
+
+        function detectProvider(key) { 
+            if(!state.cloud.autoDetect) return 'openrouter'; 
+            if(key.startsWith('AIza')) return 'google'; 
+            if(key.startsWith('sk-or-')) return 'openrouter'; 
+            if(key.startsWith('sk-proj-') || (key.startsWith('sk-') && key.length > 40)) return 'openai';
+            if(key.startsWith('sk-')) return 'deepseek'; 
+            return 'openrouter'; 
+        }
+
+        // --- SESSIONS & DATA ---
+        window.renderSessions = () => {
+            const list = $('session-list'); list.innerHTML = '';
+            const term = ($('session-search')?.value || "").toLowerCase();
+            Object.values(state.sessions).sort((a,b)=>(b.lastUpdated||b.created||0)-(a.lastUpdated||a.created||0)).forEach(s => {
+                if(term && !(s.name || "").toLowerCase().includes(term)) return;
+                const d = document.createElement('div');
+                d.className = `p-3 rounded-lg flex justify-between items-center cursor-pointer mb-1 transition group ${s.id===state.currentSessionId ? 'bg-blue-600/20 border border-blue-500/30' : 'hover:bg-gray-800 border border-transparent'}`;
+                d.innerHTML = `
+                    <div class="overflow-hidden mr-2 flex-1">
+                        <div class="text-xs font-medium text-gray-200 truncate group-hover:text-white">${escapeHtml(s.name || "Untitled")}</div>
+                        <div class="text-[10px] text-gray-500">${(s.history||[]).length} msgs • ${new Date(s.created||Date.now()).toLocaleDateString()}</div>
+                    </div>
+                    <div class="flex gap-1 pl-2">
+                         <button class="rename-btn p-1.5 text-gray-500 hover:text-yellow-300 btn-press" title="Rename"><i class="ri-pencil-line"></i></button>
+                         <button class="copy-btn p-1.5 text-gray-500 hover:text-blue-300 btn-press" title="Duplicate"><i class="ri-file-copy-2-line"></i></button>
+                         <button class="del-btn p-1.5 text-gray-500 hover:text-red-400 btn-press" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                    </div>`;
+                d.onclick = (e) => {
+                    e.stopPropagation();
+                    const btn = e.target.closest('button');
+                    if(btn) {
+                        if(btn.classList.contains('del-btn')) {
+                            if (Object.keys(state.sessions).length <= 1) return ui.toast("Keep at least one story", "error");
+                            window.openConfirmModal("Delete Story?", "Erase history and lore permanently?", () => {
+                                delete state.sessions[s.id];
+                                if (s.id === state.currentSessionId) {
+                                    state.currentSessionId = Object.keys(state.sessions)[0];
+                                    loadSessionSettings();
+                                    renderChat(); renderLore();
+                                }
+                                saveState(); renderSessions();
+                            });
+                        }
+                        else if(btn.classList.contains('copy-btn')) {
+                            const newId = Date.now().toString(); 
+                            const copy = JSON.parse(JSON.stringify(s));
+                            copy.id = newId;
+                            copy.created = Date.now();
+                            copy.lastUpdated = Date.now();
+                            copy.name = (s.name || "Untitled") + " (Copy)";
+                            state.sessions[newId] = normalizeSession(copy);
+                            saveState(); renderSessions(); ui.toast("Story duplicated", "success");
+                        }
+                        else if(btn.classList.contains('rename-btn')) {
+                            window.openPromptModal("Rename Story", "Enter a title:", s.name, (val) => {
+                                if(val && val.trim()) { state.sessions[s.id].name = val.trim(); saveState(); renderSessions(); }
+                            });
+                        }
+                        return;
+                    }
+                    isEditingChat = false;
+                    state.currentSessionId = s.id; 
+                    loadSessionSettings(); 
+                    $('ai-instruct-input').value = s.system || "";
+                    $('story-recap-input').value = s.recap || "";
+                    $('goldfish-toggle').checked = !!s.goldfishMode;
+                    renderChat(); renderLore(); renderSessions(); if(window.innerWidth<768) togglePanel(false);
+                };
+                list.appendChild(d);
+            });
+        };
+
+        window.forceLoadPresets = async () => {
+            try {
+                const res = await fetch('./presets.json', { cache: 'no-store' });
+                if (!res.ok) throw new Error('No presets file');
+                const data = await res.json();
+                if (data.id) state.sessions[data.id] = normalizeSession(data);
+                else Object.keys(data).forEach(k => state.sessions[k] = normalizeSession(data[k]));
+                saveState(); renderSessions(); ui.toast("Presets loaded!", "success");
+            } catch (e) {
+                const area = $('inline-import-area');
+                if (area) area.focus();
+                ui.toast("No presets.json found — paste JSON below to import.", "info");
+            }
+        };
+
+        window.copyBackupToClipboard = () => {
+            navigator.clipboard.writeText(JSON.stringify(state.sessions, null, 2))
+                .then(() => ui.toast("Full Backup Copied", "success"));
+        };
+
+        window.processImport = (rawText) => {
+            try {
+                const raw = (rawText || "").trim();
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data.id) state.sessions[data.id] = normalizeSession(data);
+                else Object.keys(data).forEach(k => state.sessions[k] = normalizeSession(data[k]));
+                saveState(); renderSessions();
+                if ($('inline-import-area')) $('inline-import-area').value = '';
+                ui.toast("Imported data", "success");
+            } catch (e) { ui.toast("Invalid JSON", "error"); }
+        };
+        
+        function loadSessionSettings() {
+            const s = state.sessions[state.currentSessionId];
+            if(s.settings) state.settings = { ...state.settings, ...s.settings };
+            $('ctx-slider').value = state.settings.contextStrategy;
+            $('temp-slider').value = state.settings.temperature;
+            $('temp-val').textContent = state.settings.temperature;
+            updateContextUI(state.settings.contextStrategy); 
+            updateHeader();
+        }
+
+        // --- CHAT RENDERING ---
         function renderChat() {
-            const container = $('chat-container');
+            const c = $('chat-container');
             const bottomBar = $('bottom-bar');
             const editBtn = $('edit-chat-btn');
-            const editIcon = $('edit-chat-icon');
-
-            if (editBtn && editIcon) {
-                if (isEditingChat) {
-                    editBtn.classList.add('text-blue-400', 'bg-blue-600/20');
-                    editBtn.classList.remove('text-gray-400');
-                    editBtn.title = "Exit Plain Text Editor";
-                } else {
-                    editBtn.classList.remove('text-blue-400', 'bg-blue-600/20');
-                    editBtn.classList.add('text-gray-400');
-                    editBtn.title = "Edit Chat in Plain Text";
-                }
+            if (editBtn) {
+                editBtn.classList.toggle('text-blue-400', isEditingChat);
+                editBtn.classList.toggle('bg-blue-600/20', isEditingChat);
+                editBtn.classList.toggle('text-gray-400', !isEditingChat);
             }
-
             if (bottomBar) {
-                if (isEditingChat) {
-                    bottomBar.classList.add('opacity-30', 'pointer-events-none');
-                } else {
-                    bottomBar.classList.remove('opacity-30', 'pointer-events-none');
-                }
+                bottomBar.classList.toggle('opacity-30', isEditingChat);
+                bottomBar.classList.toggle('pointer-events-none', isEditingChat);
             }
 
-            container.innerHTML = '';
+            c.innerHTML = '';
+            const session = state.sessions[state.currentSessionId];
 
             if (isEditingChat) {
-                container.innerHTML = `
+                c.innerHTML = `
                     <div class="flex flex-col space-y-3 animate-fade-in pb-12">
                         <div class="flex items-center justify-between bg-gray-900/90 p-3.5 rounded-xl border border-gray-800 sticky top-0 z-10 backdrop-blur-md shadow-lg">
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-bold text-blue-400 flex items-center gap-1.5"><i class="ri-edit-line"></i> Plain Text Chat Editor</span>
-                                <span class="text-[10px] text-gray-500 font-mono">(${state.history.length} msgs)</span>
+                                <span class="text-[10px] text-gray-500 font-mono">(${(session?.history||[]).length} msgs)</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button onclick="togglePlaintextEditor(false)" class="px-3 py-1.5 text-xs text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition btn-press">Cancel</button>
@@ -667,495 +1296,211 @@
                     </div>`;
                 return;
             }
-
-            if (!state.history || state.history.length === 0) {
-                container.innerHTML = `<div class="flex flex-col items-center justify-center h-[60vh] text-gray-600 fade-in"><div class="w-20 h-20 rounded-2xl bg-gray-900 border border-gray-800 flex items-center justify-center mb-6 shadow-2xl rotate-3 hover:rotate-0 transition duration-500 group animate-pop-in"><i class="ri-brain-line text-5xl text-gray-700 group-hover:text-blue-500 transition-colors"></i></div><h2 class="text-xl font-bold text-gray-300 mb-2">CWAI 1.9.2</h2><p class="text-sm font-mono text-gray-500 mb-4">Ready to weave a tale.</p><button onclick="togglePlaintextEditor(true)" class="text-xs text-gray-400 hover:text-blue-400 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 hover:border-blue-500/40 transition btn-press"><i class="ri-edit-line"></i> Paste / Edit in Plain Text</button></div>`;
-                return;
+            
+            if (!session || session.history.length === 0) {
+                 c.innerHTML = `
+                    <div id="welcome-message" class="flex flex-col items-center justify-center h-[60vh] text-gray-600 fade-in">
+                        <div class="w-20 h-20 rounded-2xl bg-gray-900 border border-gray-800 flex items-center justify-center mb-6 shadow-2xl rotate-3 hover:rotate-0 transition duration-500 group">
+                             <i class="ri-cpu-line text-5xl text-gray-700 group-hover:text-blue-500 transition-colors"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-300 mb-2">CWAI Pro 1.7</h2>
+                        <p class="text-sm font-mono text-gray-500 text-center max-w-xs mb-4" id="ram-welcome-msg">Detecting Hardware...</p>
+                        <button onclick="togglePlaintextEditor(true)" class="text-xs text-gray-400 hover:text-blue-400 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 hover:border-blue-500/40 transition btn-press"><i class="ri-edit-line"></i> Paste / Edit in Plain Text</button>
+                    </div>`;
+                 if($('ram-welcome-msg')) $('ram-welcome-msg').textContent = `System: ${deviceRam}GB RAM detected.`;
+                 return;
             }
 
             const topBar = document.createElement('div');
-            topBar.dataset.chatTopBar = 'true';
             topBar.className = 'flex justify-end pb-1';
             topBar.innerHTML = `<button onclick="togglePlaintextEditor(true)" class="text-[11px] text-gray-500 hover:text-blue-400 flex items-center gap-1 transition btn-press py-1 px-2.5 rounded-lg hover:bg-gray-900/70 border border-transparent hover:border-gray-800"><i class="ri-edit-line"></i> Edit Chat (Plain Text)</button>`;
-            container.appendChild(topBar);
-            
-            const frag = document.createDocumentFragment();
-            state.history.forEach(msg => {
-                frag.appendChild(createMessageElement(msg));
-            });
-            container.appendChild(frag);
-            scrollToBottom();
-        }
+            c.appendChild(topBar);
 
-        function scrollToBottom() {
-            const c = $('chat-container');
-            requestAnimationFrame(() => c.scrollTop = c.scrollHeight);
-        }
-
-        function buildUrl(prov, model, key, customUrl) {
-            let base = customUrl || PROVIDERS[prov].url;
-            if (prov === "google") {
-                if (base.includes(":generateContent")) return `${base}?key=${key}`;
-                return `${base}/${model}:generateContent?key=${key}`;
-            }
-            return base;
-        }
-
-        function buildHeaders(prov, key) {
-            let h = { "Content-Type": "application/json" };
-            if (prov !== "google") h["Authorization"] = `Bearer ${key}`;
-            if (prov === "openrouter") {
-                h["HTTP-Referer"] = window.location.href;
-                h["X-Title"] = "CWAI 1.9.2";
-            }
-            return h;
-        }
-
-        function extractTxt(prov, json) {
-            try {
-                if (prov === "google") return json.candidates[0].content.parts[0].text;
-                return json.choices[0].message.content;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function requestApiWithFailover(reqBody, showWaitToast = false) {
-            const attemptFetch = async (key) => {
-                const controller = new AbortController();
-                const waitToast = showWaitToast ? setTimeout(() => showToast("Please wait...", "info"), 15000) : null;
-                const timeoutTimer = setTimeout(() => controller.abort(), 30000);
+            session.history.forEach((msg, idx) => {
+                const isUser = msg.role === 'user';
+                const text = getMessageText(msg);
+                const div = document.createElement('div');
+                const id = 'msg-hist-' + idx;
+                div.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} mb-6 group relative`;
                 
-                try {
-                    const response = await fetch(buildUrl(apiConfig.provider, apiConfig.model, key, apiConfig.url), { 
-                        method: 'POST', 
-                        headers: buildHeaders(apiConfig.provider, key), 
-                        body: JSON.stringify(reqBody),
-                        signal: controller.signal
-                    });
-                    if (waitToast) clearTimeout(waitToast);
-                    clearTimeout(timeoutTimer);
-                    const data = await response.json();
-                    if (!response.ok || data.error) {
-                        throw new Error(data.error?.message || `HTTP Error ${response.status}`);
-                    }
-                    return data;
-                } catch (err) {
-                    if (waitToast) clearTimeout(waitToast);
-                    clearTimeout(timeoutTimer);
-                    if (err.name === 'AbortError') throw new Error('Request timed out (30s)');
-                    throw err;
-                }
-            };
+                const editBtnEl = `
+                    <button onclick="editMessage(${idx})" class="absolute ${isUser ? 'left-0 -translate-x-full pr-2' : 'right-0 translate-x-full pl-2'} top-2 opacity-0 group-hover:opacity-100 transition text-gray-600 hover:text-white">
+                        <i class="ri-pencil-line"></i>
+                    </button>`;
 
-            const primaryKey = (apiConfig.primary || "").trim();
-            const backupKey = (apiConfig.backup || "").trim();
-
-            if (primaryKey) {
-                try {
-                    return await attemptFetch(primaryKey);
-                } catch (err) {
-                    if (backupKey && backupKey !== primaryKey) {
-                        showToast("Primary key failed. Switching to backup...", "warning");
-                        return await attemptFetch(backupKey);
-                    }
-                    throw err;
-                }
-            } else if (backupKey) {
-                return await attemptFetch(backupKey);
-            } else {
-                throw new Error("API Key Required");
-            }
-        }
-
-        async function generateRecap() {
-            const startIdx = Math.min(state.lastSummarizedIndex || 0, state.history.length);
-            const messagesToSummarize = state.history.slice(startIdx);
-            if (!messagesToSummarize.length) return;
-
-            showToast("Saving Recap...", "info");
-            
-            let textToSummarize = messagesToSummarize.map(m => `${m.role.toUpperCase()}: ${m.parts ? m.parts[0].text : m.text}`).join('\n\n');
-            const prompt = `Update the story recap below using the new messages. Write strictly in paragraph format, up to 3 paragraphs total (no bullet points or headers).
-
-- Paragraph 1 (Cast & World Ledger): Keep all previously established characters, AI-introduced NPCs/entities, relationships, key locations, important items, and active story rules. Do NOT drop existing names or details unless explicitly reversed in the story.
-- Paragraphs 2–3 (Story Timeline): Summarize major chronological events, character actions, decisions, and unresolved hooks from the prior recap and new messages.
-
-Previous Recap Context:
-${state.recap || "None."}
-
-New Messages to Integrate:
-${textToSummarize}`;
-            
-            const sysPrompt = "Maintain a high-retention rolling story memory in strictly 1 to 3 paragraphs, preserving every named character, AI-introduced entity, location, item, and major plot event.";
-            let recapBody;
-            if (apiConfig.provider === "google") {
-                recapBody = {
-                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                    system_instruction: { parts: [{ text: sysPrompt }] },
-                    generationConfig: { temperature: 0.2 }
-                };
-            } else {
-                recapBody = {
-                    model: apiConfig.model,
-                    messages: [
-                        { role: "system", content: sysPrompt },
-                        { role: "user", content: prompt }
-                    ],
-                    temperature: 0.2
-                };
-            }
-            
-            try {
-                const data = await requestApiWithFailover(recapBody, false);
-                let txtRes = extractTxt(apiConfig.provider, data);
-                if (txtRes) {
-                    state.recap = txtRes.trim();
-                    state.lastSummarizedIndex = state.history.length;
-                    $('story-recap-input').value = state.recap;
-                    saveState();
-                    showToast("Successfully saved!", "success");
-                }
-            } catch (err) {
-                console.error("Auto-Recap generation failed:", err);
-                showToast("Failed to generate recap", "error");
-            }
-        }
-
-        async function sendMessage(textOverride) {
-            const inputEl = $('user-input');
-            const sendBtn = $('send-btn');
-            if (sendBtn.disabled) return;
-
-            const text = textOverride || inputEl.value.trim();
-            if (!text) return;
-            if (!apiConfig.primary && !apiConfig.backup) { togglePanel(true); switchTab('model'); showToast("API Key Required", "error"); return; }
-            
-            if (!navigator.onLine) {
-                showToast("No internet connection.", "error");
-                return;
-            }
-
-            const now = Date.now();
-            if (now - lastApiCallTime < 15000) {
-                const remaining = Math.ceil((15000 - (now - lastApiCallTime)) / 1000);
-                showToast(`Cooldown: Please wait ${remaining}s before sending.`, "warning");
-                return;
-            }
-
-            const prevApiCallTime = lastApiCallTime;
-            lastApiCallTime = now;
-            localStorage.setItem('cw_last_api_call', lastApiCallTime);
-
-            sendBtn.disabled = true;
-            inputEl.disabled = true;
-            sendBtn.innerHTML = '<i class="ri-loader-4-line text-xl animate-spin"></i>';
-            sendBtn.classList.remove('hover:scale-105', 'active:scale-95');
-            sendBtn.classList.add('opacity-50', 'cursor-not-allowed');
-
-            if (!textOverride) { inputEl.value = ''; inputEl.style.height = 'auto'; }
-            const userMsg = { role: 'user', parts: [{ text }] };
-            state.history.push(userMsg);
-
-            let userBubbleEl = null;
-            if (isEditingChat) {
-                isEditingChat = false;
-                renderChat();
-            } else {
-                userBubbleEl = appendMessageToDOM(userMsg);
-            }
-            
-            const container = $('chat-container');
-            const thinkingDiv = document.createElement('div');
-            thinkingDiv.className = `flex w-full justify-start animate-enter-message mb-6`;
-            thinkingDiv.innerHTML = `<div class="msg-ai px-5 py-3.5 text-sm shadow-md"><div class="flex gap-1 py-1"><span class="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce"></span><span class="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></span><span class="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></span></div></div>`;
-            container.appendChild(thinkingDiv);
-            scrollToBottom();
-            
-            let loreText = "";
-            if (Array.isArray(state.lore)) {
-                state.lore.forEach(l => {
-                    const aliases = l.name.split(',').map(n => n.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(n => n);
-                    if (aliases.length > 0) {
-                        const regex = new RegExp(`\\b(${aliases.join('|')})\\b`, 'i');
-                        if (regex.test(text)) {
-                            loreText += `${l.name}: ${l.description}\n`;
-                        }
-                    }
-                });
-            }
-            
-            const recapText = (!state.goldfishMode && state.recap) ? `\nSTORY RECAP (Prior Events & Cast):\n${state.recap}\n` : "";
-            const systemText = `Instructions: ${state.instructions || "You are a helpful creative assistant."}\n${recapText}\n${loreText ? "Contextual Lore Triggered:\n" + loreText : ""}`;
-
-            let contextWindow = state.goldfishMode ? [state.history[state.history.length - 1]] : state.history.slice(-40);
-
-            let reqBody;
-            if (apiConfig.provider === "google") {
-                let contents = contextWindow.map(m => ({
-                    role: m.role === "user" ? "user" : "model",
-                    parts: [{ text: m.parts ? m.parts[0].text : m.text }]
-                }));
-                reqBody = { contents: contents };
-                if (systemText) reqBody.system_instruction = { parts: [{ text: systemText }] };
-            } else {
-                let messages = contextWindow.map(m => ({
-                    role: m.role === "user" ? "user" : "assistant",
-                    content: m.parts ? m.parts[0].text : m.text
-                }));
-                if (systemText) messages.unshift({ role: "system", content: systemText });
-                reqBody = { model: apiConfig.model, messages: messages, temperature: 0.7 };
-            }
-
-            const resetUI = () => {
-                sendBtn.disabled = false;
-                inputEl.disabled = false;
-                sendBtn.innerHTML = '<i class="ri-arrow-up-line text-xl"></i>';
-                sendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                sendBtn.classList.add('hover:scale-105', 'active:scale-95');
-                inputEl.focus();
-            };
-
-            try {
-                const data = await requestApiWithFailover(reqBody, true);
-                thinkingDiv.remove();
-                
-                let finalTxt = extractTxt(apiConfig.provider, data);
-                if (finalTxt) {
-                    const aiMsg = { role: 'model', parts: [{ text: finalTxt }] };
-                    state.history.push(aiMsg);
-                    if (state.history.length === 2 && state.name === "New Story") state.name = text.substring(0, 30) + "...";
-                    appendMessageToDOM(aiMsg);
-                    resetUI(); 
-                    saveState(); 
-                    renderSessionList();
-
-                    if (!state.goldfishMode && state.history.length > 0 && (state.history.length - (state.lastRecapCount || 0) >= 20)) {
-                        state.lastRecapCount = state.history.length;
-                        saveState();
-                        generateRecap();
-                    }
-                } else {
-                    throw new Error("Empty response object received from cloud api interface.");
-                }
-            } catch (err) {
-                thinkingDiv.remove(); 
-                state.history.pop(); 
-                if (userBubbleEl && state.history.length > 0) {
-                    userBubbleEl.remove();
-                } else {
-                    renderChat();
-                }
-                lastApiCallTime = prevApiCallTime;
-                localStorage.setItem('cw_last_api_call', lastApiCallTime);
-                resetUI(); 
-                
-                if (!textOverride) {
-                    inputEl.value = text;
-                    inputEl.style.height = 'auto';
-                    inputEl.style.height = (inputEl.scrollHeight) + 'px';
-                }
-                showToast(err.message, "error");
-            }
-        }
-
-        function saveState() { 
-            state.lastUpdated = Date.now();
-            sessions[activeId] = state; 
-            localStorage.setItem('cw_sessions', JSON.stringify(sessions)); 
-            localStorage.setItem('cw_active_id', activeId); 
-        }
-
-        function renderSessionList() {
-            const list = $('session-list');
-            list.innerHTML = '';
-            Object.values(sessions).sort((a,b) => (b.lastUpdated || parseInt(b.id) || 0) - (a.lastUpdated || parseInt(a.id) || 0)).forEach(s => {
-                const isActive = s.id === activeId;
-                const d = document.createElement('div');
-                d.className = `p-3 rounded-xl flex justify-between items-center cursor-pointer mb-2 transition group animate-pop-in ${isActive ? 'bg-blue-600/20 border border-blue-500/30' : 'hover:bg-gray-800 border border-transparent'}`;
-                d.innerHTML = `
-                    <div class="overflow-hidden mr-2 flex-1">
-                        <div class="text-xs font-bold ${isActive ? 'text-blue-200' : 'text-gray-300'} truncate group-hover:text-white">${s.name || "Untitled"}</div>
-                        <div class="text-[10px] text-gray-500">${(s.history||[]).length} msgs</div>
-                    </div>
-                    <div class="flex gap-0.5 transition-opacity shrink-0">
-                        <button onclick="event.stopPropagation(); duplicateSession('${s.id}')" class="p-1.5 text-gray-500 hover:text-blue-400 rounded-lg transition btn-press" title="Duplicate Story"><i class="ri-file-copy-2-line"></i></button>
-                        <button onclick="event.stopPropagation(); renameSession('${s.id}')" class="p-1.5 text-gray-500 hover:text-yellow-400 rounded-lg transition btn-press" title="Rename"><i class="ri-pencil-line"></i></button>
-                        <button onclick="event.stopPropagation(); deleteSession('${s.id}')" class="p-1.5 text-gray-500 hover:text-red-400 rounded-lg transition btn-press" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                div.innerHTML = `
+                    ${editBtnEl}
+                    <div id="${id}" class="max-w-[90%] md:max-w-[85%] px-5 py-3.5 text-sm shadow-md leading-relaxed ${isUser ? 'msg-user' : 'msg-ai'}">
+                        ${isUser ? `<div class="whitespace-pre-wrap break-words">${escapeHtml(text)}</div>` : `<div class="prose prose-invert">${marked.parse(text)}</div>`}
                     </div>`;
-                d.onclick = () => loadSession(s.id);
-                list.appendChild(d);
+                
+                c.appendChild(div);
+                if (!isUser) {
+                     const el = document.getElementById(id);
+                     if(el) {
+                         el.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+                         addCopyButtons(el);
+                     }
+                }
+            });
+            scrollToBottom();
+        }
+
+        window.editMessage = (idx) => {
+             const session = state.sessions[state.currentSessionId];
+             const msg = session.history[idx];
+             window.openPromptModal("Edit Message", "Update message text:", getMessageText(msg), (val) => {
+                 if (val !== null) {
+                     session.history[idx].content = val;
+                     saveState();
+                     renderChat();
+                 }
+             });
+        };
+
+        function updateAiMessage(id, content, streaming=false) {
+            const el = document.getElementById(id); if(!el) return;
+            el.innerHTML = `<div class="prose prose-invert">${marked.parse(content + (streaming ? ' ▍' : ''))}</div>`;
+            if(!streaming) { el.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b)); addCopyButtons(el); }
+            scrollToBottom();
+        }
+        function addCopyButtons(el) {
+            el.querySelectorAll('pre').forEach(pre => {
+                if(pre.querySelector('.copy-code-btn')) return;
+                const btn = document.createElement('button');
+                btn.className='copy-code-btn';
+                btn.textContent='Copy';
+                btn.onclick = () => {
+                    navigator.clipboard.writeText(pre.querySelector('code').innerText);
+                    btn.textContent='Copied!';
+                    setTimeout(()=>btn.textContent='Copy', 2000);
+                };
+                pre.appendChild(btn);
             });
         }
+        
+        function scrollToBottom() { const c = $('chat-container'); requestAnimationFrame(() => c.scrollTop = c.scrollHeight); }
 
-        function loadSession(id) { 
-            isEditingChat = false;
-            activeId = id; 
-            state = normalizeSession(sessions[id]); 
-            saveState(); 
-            renderChat(); 
-            renderLoreList(); 
-            $('ai-instruct-input').value = state.instructions || ""; 
-            $('story-recap-input').value = state.recap || "";
-            
-            const gfToggle = $('goldfish-toggle');
-            if (gfToggle) gfToggle.checked = state.goldfishMode;
-            
-            renderSessionList(); 
-            if(window.innerWidth < 768) togglePanel(false); 
-        }
-
-        function createNewSession() { 
+        // --- EXPORTS & EVENTS ---
+        window.createSession = () => { 
             isEditingChat = false;
             const id = Date.now().toString(); 
-            sessions[id] = { id, name: "New Story", history: [], lore: [], instructions: "", recap: "", lastRecapCount: 0, lastSummarizedIndex: 0, goldfishMode: false, lastUpdated: Date.now() }; 
-            loadSession(id); 
-            showToast("New story started", "success"); 
-        }
-
-        function deleteSession(id) { 
-            if(Object.keys(sessions).length <= 1) return showToast("Keep at least one story", "error"); 
-            openConfirmModal("Delete Story?", "Erase history and lore permanently?", () => { 
-                delete sessions[id]; 
-                if(activeId === id) loadSession(Object.keys(sessions)[0]); 
-                else { saveState(); renderSessionList(); } 
-            }); 
-        }
-
-        function renameSession(id) { 
-            openPromptModal("Rename Story", "Enter a title:", sessions[id].name, (val) => { 
-                if(val && val.trim()) { 
-                    sessions[id].name = val.trim(); 
-                    if(activeId === id) state.name = val.trim(); 
-                    saveState(); 
-                    renderSessionList(); 
-                } 
-            }); 
-        }
-
-        function duplicateSession(id) {
-            const original = sessions[id];
-            if (!original) return;
-            const newId = Date.now().toString();
-            const copy = JSON.parse(JSON.stringify(original));
-            copy.id = newId;
-            copy.name = (copy.name || "Untitled") + " (Copy)";
-            copy.lastUpdated = Date.now();
-            sessions[newId] = normalizeSession(copy);
-            saveState();
-            renderSessionList();
-            showToast("Story duplicated", "success");
-        }
-
-        async function forceLoadPresets() {
-            try {
-                const res = await fetch('./presets.json', { cache: 'no-store' });
-                if (!res.ok) throw new Error('No presets file');
-                const data = await res.json();
-                if (data.id) {
-                    sessions[data.id] = normalizeSession(data);
-                } else {
-                    Object.keys(data).forEach(k => sessions[k] = normalizeSession(data[k]));
-                }
-                saveState();
-                renderSessionList();
-                showToast("Presets loaded!", "success");
-            } catch (e) {
-                const importArea = $('import-area');
-                if (importArea) importArea.focus();
-                showToast("No presets.json found — paste JSON below to import.", "info");
+            state.sessions[id] = { 
+                id, name: "New Story", history: [], created: Date.now(), lastUpdated: Date.now(),
+                system: "", recap: "", lastRecapCount: 0, lastSummarizedIndex: 0, goldfishMode: false, lore: [],
+                settings: { ...state.settings } 
+            }; 
+            state.currentSessionId = id; 
+            saveState(); renderSessions(); renderChat(); renderLore(); 
+            if($('story-recap-input')) $('story-recap-input').value = "";
+            if($('ai-instruct-input')) $('ai-instruct-input').value = "";
+            if($('goldfish-toggle')) $('goldfish-toggle').checked = false;
+            ui.toast("New story started", "success");
+        };
+        async function saveState() {
+            if (state.currentSessionId && state.sessions[state.currentSessionId]) {
+                state.sessions[state.currentSessionId].lastUpdated = Date.now();
             }
+            await set(DB_KEY, state);
         }
 
-        function factoryReset() {
-            openConfirmModal(
-                "Factory Reset?", 
-                "This will permanently delete all your stories, lore items, and API configurations. You cannot undo this.", 
-                () => {
-                    localStorage.removeItem('cw_sessions');
-                    localStorage.removeItem('cw_active_id');
-                    localStorage.removeItem('cw_config');
-                    localStorage.removeItem('cw_last_api_call');
+        window.setActive = async (id) => { 
+            state.settings.activeModelId = id; 
+            if(state.currentSessionId) {
+                if(!state.sessions[state.currentSessionId].settings) state.sessions[state.currentSessionId].settings = {};
+                state.sessions[state.currentSessionId].settings.activeModelId = id;
+            }
+            await saveState(); renderModels(); updateHeader(); 
+            if(id!=='cloud') await initEngine(id); else ui.toast("Cloud Active", "success"); 
+        };
+        window.deleteLocal = async (id) => {
+            window.openConfirmModal("Delete Local Cache?", "Remove this downloaded model from storage?", async () => {
+                state.downloadedModels = state.downloadedModels.filter(x=>x!==id);
+                if(state.settings.activeModelId===id) state.settings.activeModelId=null;
+                await saveState(); renderModels(); updateHeader();
+            });
+        };
+        window.downloadModel = downloadModel;
+        
+        function updateHeader() {
+            const mId = state.settings.activeModelId; const n = $('current-model-name'); const d = $('status-dot');
+            if(!mId) { n.textContent = "Select Model"; d.className = "w-1.5 h-1.5 rounded-full bg-red-500"; }
+            else if (mId === 'cloud') {
+                const prov = detectProvider(state.cloud.primary || state.cloud.backup || "").toUpperCase();
+                n.textContent = `${prov}: ${state.cloud.targetModel || 'Cloud'}`;
+                d.className = "w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.6)]";
+            }
+            else { const m = OFFLINE_MODELS.find(x=>x.id===mId); n.textContent = m?m.name:"Local"; d.className = "w-1.5 h-1.5 rounded-full bg-green-500"; }
+        }
+
+        window.switchTab = (tabName) => {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('text-blue-400', 'active-tab');
+                b.classList.add('text-gray-500');
+                if(b.dataset.tab===tabName) { b.classList.add('text-blue-400', 'active-tab'); b.classList.remove('text-gray-500'); }
+            });
+            ['models','lore','data','system'].forEach(t => $(`tab-${t}`).classList.add('hidden'));
+            $(`tab-${tabName}`).classList.remove('hidden');
+        };
+
+        $('send-btn').onclick = generateResponse;
+        $('user-input').onkeydown = (e) => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); generateResponse();} };
+        $('user-input').oninput = (e) => {
+            localStorage.setItem('cwai_draft', e.target.value);
+            e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px';
+        };
+
+        $('cloud-key-primary').addEventListener('input', () => {
+            const val = $('cloud-key-primary').value.trim();
+            clearTimeout(keySyncDebounceTimer);
+            keySyncDebounceTimer = setTimeout(() => window.detectAndFill(val), 500);
+        });
+
+        $('header-menu-btn').onclick = () => { renderModels(); renderSessions(); togglePanel(true); };
+        $('header-focus-btn').onclick = () => ui.toggleFocus(true);
+        $('focus-exit-btn').onclick = () => ui.toggleFocus(false);
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => window.switchTab(btn.dataset.tab));
+
+        $('ctx-slider').oninput = (e) => updateContextUI(e.target.value);
+        $('temp-slider').oninput = (e) => { 
+            $('temp-val').textContent = e.target.value; state.settings.temperature = e.target.value; 
+            if(state.currentSessionId) state.sessions[state.currentSessionId].settings.temperature = e.target.value;
+            saveState();
+        };
+        
+        $('activate-cloud-btn').onclick = () => { 
+            state.cloud.primary=$('cloud-key-primary').value.trim(); 
+            state.cloud.backup=$('cloud-key-backup').value.trim(); 
+            state.cloud.targetModel=$('cloud-model-id').value.trim(); 
+            state.cloud.endpoint=$('cloud-endpoint').value.trim(); 
+            state.cloud.autoDetect=$('auto-detect-toggle').checked; 
+            window.setActive('cloud'); 
+        };
+
+        $('wipe-data-btn').onclick = () => {
+            window.openConfirmModal(
+                "Factory Reset?",
+                "This will permanently wipe all local models, sessions, lore, and API configurations.",
+                async () => {
+                    await del(DB_KEY);
+                    localStorage.removeItem('cwai_draft');
+                    localStorage.removeItem('cwai_last_api_call');
                     location.reload();
                 }
             );
-        }
-
-        function toggleGoldfishMode(enabled) {
-            state.goldfishMode = enabled;
-            saveState();
-            showToast(enabled ? "Goldfish Mode Enabled" : "Goldfish Mode Disabled", enabled ? "warning" : "info");
-        }
-
-        let modalCallback = null;
-        function openPromptModal(title, desc, initial, cb) { $('modal-title').innerText = title; $('modal-desc').innerText = desc; $('modal-input').value = initial; $('modal-input').classList.remove('hidden'); modalCallback = cb; showModal(); }
-        function openConfirmModal(title, desc, cb) { $('modal-title').innerText = title; $('modal-desc').innerText = desc; $('modal-input').classList.add('hidden'); modalCallback = cb; showModal(); }
-        function showModal() { const b = $('modal-backdrop'); b.classList.remove('hidden'); b.classList.add('flex'); setTimeout(() => b.classList.add('opacity-100'), 10); }
-        function closeModal() { const b = $('modal-backdrop'); b.classList.remove('opacity-100'); setTimeout(() => { b.classList.add('hidden'); b.classList.remove('flex'); }, 300); modalCallback = null; }
-        $('modal-confirm').onclick = () => { if(modalCallback) modalCallback($('modal-input').value); closeModal(); };
-
-        function renderLoreList() {
-            const list = $('lore-list'); list.innerHTML = '';
-            (state.lore || []).forEach((l, i) => {
-                const d = document.createElement('div');
-                d.className = "bg-gray-800/50 p-2.5 rounded-lg flex justify-between border border-gray-700 mb-2 animate-pop-in";
-                d.innerHTML = `<div class="overflow-hidden flex-1"><div class="text-xs font-bold text-purple-400">${l.name}</div><div class="text-[10px] text-gray-400 line-clamp-2">${l.description}</div></div><div class="flex items-center ml-2 gap-1"><button class="text-gray-500 hover:text-blue-400 px-1 transition btn-press" onclick="editLore(${i})"><i class="ri-pencil-line"></i></button><button class="text-gray-500 hover:text-red-400 px-1 transition btn-press" onclick="deleteLore(${i})"><i class="ri-close-circle-line"></i></button></div>`;
-                list.appendChild(d);
-            });
-        }
-
-        function addLore() { const n = $('lore-name-input').value.trim(); const d = $('lore-desc-input').value.trim(); if(!n) return; if(!state.lore) state.lore = []; state.lore.push({ name: n, description: d }); saveState(); renderLoreList(); $('lore-name-input').value = ''; $('lore-desc-input').value = ''; }
-        function deleteLore(i) { state.lore.splice(i, 1); saveState(); renderLoreList(); }
-        function editLore(i) { const item = state.lore[i]; $('lore-name-input').value = item.name; $('lore-desc-input').value = item.description; deleteLore(i); showToast("Loaded for editing", "info"); }
-
-        function saveModelSettings() { apiConfig.primary = $('primary-key-input').value.trim(); apiConfig.backup = $('backup-key-input').value.trim(); apiConfig.url = $('api-url-input').value.trim(); localStorage.setItem('cw_config', JSON.stringify(apiConfig)); showToast("Settings Saved", "success"); updateModelHeaderDisplay(); }
-        function saveInstructions() { state.instructions = $('ai-instruct-input').value; saveState(); showToast("Updated Instructions", "success"); }
-        function saveRecap() { state.recap = $('story-recap-input').value; saveState(); showToast("Successfully saved!", "success"); }
-
-        function copyToClipboard() { navigator.clipboard.writeText(JSON.stringify(sessions, null, 2)).then(() => showToast("Full Backup Copied", "success")); }
-        function processImport() { try { const raw = $('import-area').value.trim(); if(!raw) return; const data = JSON.parse(raw); if(data.id) sessions[data.id] = normalizeSession(data); else Object.keys(data).forEach(k => sessions[k] = normalizeSession(data[k])); saveState(); renderSessionList(); $('import-area').value = ''; showToast("Imported data", "success"); } catch(e) { showToast("Invalid JSON", "error"); } }
-
-        window.togglePanel = (show) => { 
-            const p = $('control-panel'), b = $('panel-backdrop'); 
-            if(show) { 
-                b.classList.remove('hidden'); 
-                setTimeout(()=> { 
-                    b.classList.add('opacity-100'); 
-                    p.classList.remove('closed'); 
-                    p.classList.add('open'); 
-                }, 10); 
-            } else { 
-                b.classList.remove('opacity-100'); 
-                p.classList.remove('open'); 
-                p.classList.add('closed'); 
-                setTimeout(() => b.classList.add('hidden'), 300); 
-            } 
         };
+
+        $('float-toggle-btn').onclick = () => { const i=$('floating-items'), b=$('float-toggle-btn').querySelector('i'); if(i.classList.contains('pointer-events-none')){ i.classList.remove('opacity-0','translate-y-4','pointer-events-none','scale-95'); b.classList.add('rotate-45'); } else { i.classList.add('opacity-0','translate-y-4','pointer-events-none','scale-95'); b.classList.remove('rotate-45'); }};
+        $('float-new-btn').onclick = () => { createSession(); $('float-toggle-btn').click(); };
         
-        function switchTab(tabName) { document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('text-blue-400', 'active-tab'); b.classList.add('text-gray-500'); if(b.dataset.tab===tabName) b.classList.add('text-blue-400', 'active-tab'); }); ['model','lore','data'].forEach(t => $(`tab-${t}`).classList.add('hidden')); $(`tab-${tabName}`).classList.remove('hidden'); }
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+        $('float-voice-btn').onclick = () => { state.settings.tts = !state.settings.tts; ui.toast(state.settings.tts?"Voice On":"Voice Off"); };
+        $('mic-btn').onclick = () => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR) return ui.toast("No Voice Support","error");
+            const r = new SR(); r.continuous=false; r.onstart=()=>$('mic-btn').classList.add('text-red-500','animate-pulse'); r.onend=()=>$('mic-btn').classList.remove('text-red-500','animate-pulse');
+            r.onresult=(e)=>$('user-input').value+=(($('user-input').value?' ':'')+e.results[0][0].transcript); r.start();
+        };
 
-        const tx = $('user-input');
-        tx.addEventListener("input", function() { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; }, false);
-        tx.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendMessage(); } };
-
-        $('primary-key-input').addEventListener("input", () => {
-            apiConfig.primary = $('primary-key-input').value.trim();
-            localStorage.setItem('cw_config', JSON.stringify(apiConfig));
-            clearTimeout(keySyncDebounceTimer);
-            keySyncDebounceTimer = setTimeout(() => {
-                detectAndAutoSync(apiConfig.primary);
-            }, 500);
-        });
-
-        $('primary-key-input').value = apiConfig.primary || '';
-        $('backup-key-input').value = apiConfig.backup || '';
-        renderProviderGrid();
-        renderModelList();
-        updateModelHeaderDisplay();
-        
-        if(apiConfig.primary) triggerCloudSync(apiConfig.provider, apiConfig.primary);
-        loadSession(activeId);
+        window.onload = loadState;
     </script>
 </body>
 </html>
