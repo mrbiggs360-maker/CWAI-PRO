@@ -1,8 +1,8 @@
 {
-  "id": "/",
-  "name": "CWAI 1.9.2",
-  "short_name": "CWAI",
-  "description": "Progressive Web App for local AI chat and story weaving.",
+  "id": "/cwai-pro-1.7/",
+  "name": "CWAI Pro 1.7",
+  "short_name": "CWAI Pro",
+  "description": "Progressive Web App for local WebLLM and cloud AI chat, lore, and story weaving.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
