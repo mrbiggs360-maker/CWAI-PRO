@@ -30,7 +30,8 @@
                         'enter-message': 'slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
                         'pop-in': 'popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
                         'fade-in': 'fadeIn 0.3s ease-out forwards',
-                        'slide-in': 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+                        'slide-in': 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'model-switch': 'modelSwitchPulse 0.55s cubic-bezier(0.16, 1, 0.3, 1)'
                     },
                     keyframes: {
                         slideUpFade: {
@@ -48,6 +49,11 @@
                         slideIn: {
                             '0%': { opacity: 0, transform: 'translateX(20px)' },
                             '100%': { opacity: 1, transform: 'translateX(0)' }
+                        },
+                        modelSwitchPulse: {
+                            '0%': { opacity: 0.35, transform: 'translateY(3px) scale(0.96)' },
+                            '50%': { opacity: 1, transform: 'translateY(-1px) scale(1.03)' },
+                            '100%': { opacity: 1, transform: 'translateY(0) scale(1)' }
                         }
                     }
                 }
@@ -89,12 +95,6 @@
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* Focus Mode Styles */
-        body.focus-active #main-header { transform: translateY(-100%); }
-        body.focus-active #floating-menu { transform: translateY(150%); opacity: 0; }
-        body.focus-active .glass-heavy { border-top: none; background: transparent; backdrop-filter: none; pointer-events: none; }
-        body.focus-active .glass-heavy > div { pointer-events: auto; background: rgba(5,5,5,0.8); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
     </style>
 </head>
 <body class="h-[100dvh] w-screen flex flex-col relative bg-black selection:bg-blue-500/30 selection:text-blue-200">
@@ -109,6 +109,31 @@
                 <button onclick="closeModal()" class="flex-1 py-3 text-sm font-bold text-gray-400 hover:text-white transition">Cancel</button>
                 <button id="modal-confirm" class="flex-1 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-900/20 transition btn-press">Confirm</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Full-Page Sub-Modal for Global Default System Persona -->
+    <div id="persona-modal" class="fixed inset-0 z-[120] bg-gray-950/98 backdrop-blur-xl hidden flex-col p-5 md:p-8 animate-fade-in">
+        <div class="flex items-center justify-between pb-4 border-b border-gray-800 shrink-0">
+            <div>
+                <h2 class="text-base font-bold text-gray-100 flex items-center gap-2">
+                    <i class="ri-user-settings-line text-blue-400"></i> Global Default System Persona
+                </h2>
+                <p class="text-[11px] text-gray-500 mt-0.5">Used as the fallback system prompt across sessions.</p>
+            </div>
+            <button id="persona-close-btn" type="button" class="text-gray-400 hover:text-white bg-gray-900 hover:bg-gray-800 rounded-full w-9 h-9 flex items-center justify-center transition btn-press" title="Cancel Changes">
+                <i class="ri-close-line text-xl"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 py-4 flex flex-col min-h-0">
+            <textarea id="persona-modal-textarea" class="flex-1 w-full bg-gray-900/90 border border-gray-800 rounded-2xl p-4 text-sm text-gray-200 focus:border-blue-500 outline-none resize-none font-mono leading-relaxed custom-scroll" placeholder="You are a helpful AI assistant..."></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-gray-800 shrink-0 flex justify-end">
+            <button id="persona-save-btn" type="button" class="w-full md:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-blue-900/30 transition btn-press flex items-center justify-center gap-2">
+                <i class="ri-check-line text-base"></i> Save
+            </button>
         </div>
     </div>
 
@@ -131,14 +156,10 @@
         </div>
         <div class="flex gap-1">
             <button id="edit-chat-btn" onclick="togglePlaintextEditor()" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition btn-press" title="Edit Chat in Plain Text"><i id="edit-chat-icon" class="ri-edit-line text-lg"></i></button>
-            <button id="header-focus-btn" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition btn-press" title="Focus Mode"><i class="ri-fullscreen-line"></i></button>
+            <button id="header-voice-btn" type="button" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition btn-press" title="Speak Last Chat"><i class="ri-volume-up-line text-lg" id="header-voice-icon"></i></button>
             <button id="header-menu-btn" class="text-gray-400 hover:text-white h-9 w-9 rounded-full hover:bg-gray-800/50 flex items-center justify-center transition btn-press" title="Settings"><i class="ri-settings-4-line text-lg"></i></button>
         </div>
     </div>
-
-    <button id="focus-exit-btn" class="hidden fixed top-4 right-4 z-50 bg-black/50 hover:bg-red-900/80 text-gray-300 hover:text-white px-4 py-1.5 rounded-full text-xs font-medium backdrop-blur-md transition border border-gray-700 shadow-xl flex items-center gap-2">
-        <i class="ri-fullscreen-exit-line"></i> Exit Focus
-    </button>
 
     <div id="chat-container" class="flex-1 overflow-y-auto pt-20 pb-36 px-4 md:px-0 max-w-3xl mx-auto w-full space-y-6 custom-scroll scroll-smooth"></div>
 
@@ -163,7 +184,6 @@
     <div id="floating-menu" class="fixed bottom-36 right-6 z-30 flex flex-col items-end gap-3 pointer-events-none transition-transform duration-300">
         <div id="floating-items" class="flex flex-col gap-3 items-end mb-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none scale-95 origin-bottom-right">
             <button id="float-new-btn" class="bg-gray-800 hover:bg-gray-700 text-gray-200 p-2 rounded-full shadow-lg border border-gray-700 w-11 h-11 flex items-center justify-center pointer-events-auto transition hover:scale-110" title="New Chat"><i class="ri-chat-new-line text-lg"></i></button>
-            <button id="float-voice-btn" class="bg-gray-800 hover:bg-gray-700 text-gray-200 p-2 rounded-full shadow-lg border border-gray-700 w-11 h-11 flex items-center justify-center pointer-events-auto transition hover:scale-110" title="Toggle Voice"><i class="ri-volume-mute-line text-lg" id="float-voice-icon"></i></button>
         </div>
         <button id="float-toggle-btn" class="bg-blue-600 hover:bg-blue-500 text-white w-14 h-14 rounded-full shadow-2xl shadow-blue-900/50 flex items-center justify-center transition-all hover:scale-110 active:scale-95 pointer-events-auto group border border-blue-400/30">
             <i class="ri-add-line text-3xl transition-transform duration-300 group-hover:rotate-90"></i>
@@ -298,7 +318,12 @@
                     <p id="ctx-desc" class="text-[11px] text-gray-500 leading-relaxed border-t border-gray-800 pt-3">Safe 'Sweet Spot'. 4k tokens. Recommended.</p>
                 </div>
                 <div class="space-y-2">
-                    <label class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Global Default System Persona</label>
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Global Default System Persona</label>
+                        <button id="expand-persona-btn" type="button" class="text-gray-400 hover:text-blue-400 text-xs flex items-center gap-1 px-2 py-1 rounded-lg bg-gray-900 border border-gray-800 hover:border-blue-500/40 transition btn-press" title="Expand Full Screen">
+                            <i class="ri-expand-diagonal-line"></i> Expand
+                        </button>
+                    </div>
                     <textarea id="system-prompt-input" class="w-full h-40 bg-gray-900 border border-gray-800 rounded-xl p-3 text-xs text-gray-300 focus:border-blue-500 outline-none resize-none font-mono leading-relaxed custom-scroll" placeholder="You are a helpful AI assistant..."></textarea>
                 </div>
                 <div class="space-y-3 bg-gray-900/40 p-4 rounded-xl border border-gray-800">
@@ -368,12 +393,13 @@
                 lastDiscovery: { openrouter: 0, google: 0, openai: 0 },
                 cachedModels: { openrouter: [], google: [], openai: [] }
             },
-            settings: { activeModelId: null, temperature: 0.7, tts: false, contextStrategy: 1 },
+            settings: { activeModelId: null, temperature: 0.7, contextStrategy: 1, globalSystemPrompt: "" },
             downloadedModels: []
         };
         let engine = null, isDownloading = false, modelLoaded = false, editingLoreIndex = -1, loadedModelId = null;
         let deviceRam = navigator.deviceMemory || 4;
         let isEditingChat = false;
+        let isSpeakingLastChat = false;
         let lastApiCallTime = parseInt(localStorage.getItem('cwai_last_api_call')) || 0;
         let keySyncDebounceTimer = null;
         let modalCallback = null;
@@ -451,13 +477,91 @@
                 const l = $('loading-overlay');
                 if(show) { l.classList.remove('hidden'); requestAnimationFrame(() => l.classList.remove('opacity-0')); if(title)$('loader-title').textContent=title; if(text)$('loader-text').textContent=text; } 
                 else { l.classList.add('opacity-0'); setTimeout(() => l.classList.add('hidden'), 300); }
-            },
-            toggleFocus(active) {
-                document.body.classList.toggle('focus-active', active);
-                if(active) $('focus-exit-btn').classList.remove('hidden');
-                else $('focus-exit-btn').classList.add('hidden');
             }
         };
+
+        // --- SPEAK LAST CHAT BUTTON ---
+        function setSpeakingButtonState(speaking) {
+            isSpeakingLastChat = speaking;
+            const btn = $('header-voice-btn');
+            const icon = $('header-voice-icon');
+            if (btn) {
+                btn.classList.toggle('text-blue-400', speaking);
+                btn.classList.toggle('bg-blue-600/20', speaking);
+                btn.classList.toggle('text-gray-400', !speaking);
+                btn.title = speaking ? "Stop Speaking" : "Speak Last Chat";
+            }
+            if (icon) {
+                icon.className = speaking ? 'ri-stop-circle-line text-lg animate-pulse' : 'ri-volume-up-line text-lg';
+            }
+        }
+
+        function speakLastChat() {
+            if (!('speechSynthesis' in window)) {
+                return ui.toast("Speech synthesis not supported", "error");
+            }
+            if (isSpeakingLastChat || window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                setSpeakingButtonState(false);
+                return;
+            }
+
+            const session = state.sessions[state.currentSessionId];
+            const history = session?.history || [];
+            const lastAiMsg = [...history].reverse().find(m => m.role === 'assistant' || m.role === 'model');
+            const rawText = getMessageText(lastAiMsg).trim();
+            if (!rawText) {
+                return ui.toast("No AI reply to speak", "info");
+            }
+
+            window.speechSynthesis.cancel();
+            const cleanText = rawText
+                .replace(/```[\s\S]*?```/g, ' code block ')
+                .replace(/[#*`_~]/g, '')
+                .trim();
+            if (!cleanText) return ui.toast("Nothing speakable in last reply", "info");
+
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.onstart = () => setSpeakingButtonState(true);
+            utter.onend = () => setSpeakingButtonState(false);
+            utter.onerror = () => setSpeakingButtonState(false);
+            setSpeakingButtonState(true);
+            window.speechSynthesis.speak(utter);
+        }
+
+        // --- MODEL SWITCH ANIMATION ---
+        function animateModelSwitch() {
+            const statusEl = $('header-model-status');
+            const dotEl = $('status-dot');
+            [statusEl, dotEl].forEach(el => {
+                if (!el) return;
+                el.classList.remove('animate-model-switch');
+                void el.offsetWidth;
+                el.classList.add('animate-model-switch');
+            });
+        }
+
+        // --- FULL-PAGE PERSONA SUB-MODAL ---
+        function openPersonaModal() {
+            $('persona-modal-textarea').value = $('system-prompt-input').value;
+            const pm = $('persona-modal');
+            pm.classList.remove('hidden');
+            pm.classList.add('flex');
+            $('persona-modal-textarea').focus();
+        }
+
+        function closePersonaModal(saveChanges) {
+            if (saveChanges) {
+                const val = $('persona-modal-textarea').value;
+                $('system-prompt-input').value = val;
+                state.settings.globalSystemPrompt = val;
+                saveState();
+                ui.toast("Global Persona Saved", "success");
+            }
+            const pm = $('persona-modal');
+            pm.classList.add('hidden');
+            pm.classList.remove('flex');
+        }
 
         window.openPromptModal = (title, desc, initial, cb) => {
             $('modal-title').innerText = title;
@@ -529,7 +633,7 @@
 
                 const data = (await get(DB_KEY)) || (await get('cwai_1_5_db'));
                 if (data) {
-                    state = { ...state, ...data, sessions: data.sessions || {}, cloud: { ...state.cloud, ...data.cloud } };
+                    state = { ...state, ...data, sessions: data.sessions || {}, cloud: { ...state.cloud, ...data.cloud }, settings: { ...state.settings, ...data.settings } };
                     Object.keys(state.sessions).forEach(k => state.sessions[k] = normalizeSession(state.sessions[k]));
                 }
 
@@ -541,6 +645,9 @@
                 $('cloud-model-id').value = state.cloud.targetModel || "";
                 $('cloud-endpoint').value = state.cloud.endpoint || "";
                 $('auto-detect-toggle').checked = state.cloud.autoDetect;
+                if (state.settings.globalSystemPrompt) {
+                    $('system-prompt-input').value = state.settings.globalSystemPrompt;
+                }
                 
                 renderSessions();
 
@@ -555,7 +662,7 @@
                     renderLore(); 
                 }
                 
-                updateHeader();
+                updateHeader(false);
                 
                 const activeId = state.settings.activeModelId;
                 if(activeId && activeId !== 'cloud' && state.downloadedModels.includes(activeId)) {
@@ -912,7 +1019,8 @@ ${textToSummarize}`;
                 engine.setInitProgressCallback((r) => { $('loader-bar').style.width = (r.progress * 100) + '%'; $('loader-text').textContent = r.text; });
                 await engine.reload(modelId, { context_window_size: limit, temperature: parseFloat(state.settings.temperature) });
                 modelLoaded = true; 
-                loadedModelId = modelId; 
+                loadedModelId = modelId;
+                animateModelSwitch();
                 ui.toast(`Ready (${limit} ctx)`, "success");
             } catch (e) { 
                 handleUnresponsive(e);
@@ -1127,7 +1235,7 @@ ${textToSummarize}`;
         function handleUnresponsive(e) {
             ui.toast("Model Error: " + e.message, "error");
             if(!state.settings.activeModelId) { togglePanel(true); switchTab('models'); }
-            updateHeader();
+            updateHeader(false);
         }
 
         function detectProvider(key) { 
@@ -1241,7 +1349,7 @@ ${textToSummarize}`;
             $('temp-slider').value = state.settings.temperature;
             $('temp-val').textContent = state.settings.temperature;
             updateContextUI(state.settings.contextStrategy); 
-            updateHeader();
+            updateHeader(false);
         }
 
         function renderChat() {
@@ -1394,19 +1502,19 @@ ${textToSummarize}`;
                 if(!state.sessions[state.currentSessionId].settings) state.sessions[state.currentSessionId].settings = {};
                 state.sessions[state.currentSessionId].settings.activeModelId = id;
             }
-            await saveState(); renderModels(); updateHeader(); 
+            await saveState(); renderModels(); updateHeader(true); 
             if(id!=='cloud') await initEngine(id); else ui.toast("Cloud Active", "success"); 
         };
         window.deleteLocal = async (id) => {
             window.openConfirmModal("Delete Local Cache?", "Remove this downloaded model from storage?", async () => {
                 state.downloadedModels = state.downloadedModels.filter(x=>x!==id);
                 if(state.settings.activeModelId===id) state.settings.activeModelId=null;
-                await saveState(); renderModels(); updateHeader();
+                await saveState(); renderModels(); updateHeader(true);
             });
         };
         window.downloadModel = downloadModel;
         
-        function updateHeader() {
+        function updateHeader(shouldAnimate = false) {
             const mId = state.settings.activeModelId; const n = $('current-model-name'); const d = $('status-dot');
             if(!mId) { n.textContent = "Select Model"; d.className = "w-1.5 h-1.5 rounded-full bg-red-500"; }
             else if (mId === 'cloud') {
@@ -1415,6 +1523,7 @@ ${textToSummarize}`;
                 d.className = "w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.6)]";
             }
             else { const m = OFFLINE_MODELS.find(x=>x.id===mId); n.textContent = m?m.name:"Local"; d.className = "w-1.5 h-1.5 rounded-full bg-green-500"; }
+            if (shouldAnimate) animateModelSwitch();
         }
 
         window.switchTab = (tabName) => {
@@ -1441,9 +1550,16 @@ ${textToSummarize}`;
         });
 
         $('header-menu-btn').onclick = () => { renderModels(); renderSessions(); togglePanel(true); };
-        $('header-focus-btn').onclick = () => ui.toggleFocus(true);
-        $('focus-exit-btn').onclick = () => ui.toggleFocus(false);
+        $('header-voice-btn').onclick = speakLastChat;
         document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => window.switchTab(btn.dataset.tab));
+
+        $('expand-persona-btn').onclick = openPersonaModal;
+        $('persona-close-btn').onclick = () => closePersonaModal(false);
+        $('persona-save-btn').onclick = () => closePersonaModal(true);
+        $('system-prompt-input').oninput = (e) => {
+            state.settings.globalSystemPrompt = e.target.value;
+            saveState();
+        };
 
         $('ctx-slider').oninput = (e) => updateContextUI(e.target.value);
         $('temp-slider').oninput = (e) => { 
@@ -1477,7 +1593,6 @@ ${textToSummarize}`;
         $('float-toggle-btn').onclick = () => { const i=$('floating-items'), b=$('float-toggle-btn').querySelector('i'); if(i.classList.contains('pointer-events-none')){ i.classList.remove('opacity-0','translate-y-4','pointer-events-none','scale-95'); b.classList.add('rotate-45'); } else { i.classList.add('opacity-0','translate-y-4','pointer-events-none','scale-95'); b.classList.remove('rotate-45'); }};
         $('float-new-btn').onclick = () => { createSession(); $('float-toggle-btn').click(); };
         
-        $('float-voice-btn').onclick = () => { state.settings.tts = !state.settings.tts; ui.toast(state.settings.tts?"Voice On":"Voice Off"); };
         $('mic-btn').onclick = () => {
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR) return ui.toast("No Voice Support","error");
             const r = new SR(); r.continuous=false; r.onstart=()=>$('mic-btn').classList.add('text-red-500','animate-pulse'); r.onend=()=>$('mic-btn').classList.remove('text-red-500','animate-pulse');
