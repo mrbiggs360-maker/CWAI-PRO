@@ -1,5 +1,5 @@
-// CWAI 1.9.2 Progressive Web App Service Worker
-const CACHE_NAME = 'cwai-v1.9.2-pwa-cache';
+// CWAI Pro 1.7 Progressive Web App Service Worker
+const CACHE_NAME = 'cwai-pro-v1.7-pwa-cache';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,12 @@ const PRECACHE_ASSETS = [
   './icon-512.png'
 ];
 
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 // Install: Cache critical core assets
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -17,7 +23,7 @@ self.addEventListener('install', (event) => {
         try {
           await cache.add(asset);
         } catch (err) {
-          console.warn(`[CWAI 1.9.2 SW] Precache skipped for ${asset}:`, err);
+          console.warn(`[CWAI Pro 1.7 SW] Precache skipped for ${asset}:`, err);
         }
       }
     }).then(() => self.skipWaiting())
@@ -32,7 +38,7 @@ self.addEventListener('activate', (event) => {
         keys
           .filter((key) => key !== CACHE_NAME)
           .map((key) => {
-            console.log('[CWAI 1.9.2 SW] Removing outdated cache:', key);
+            console.log('[CWAI Pro 1.7 SW] Removing outdated cache:', key);
             return caches.delete(key);
           })
       );
@@ -79,7 +85,7 @@ self.addEventListener('fetch', (event) => {
           
           // Absolute worst-case scenario offline screen
           return new Response(
-            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>CWAI 1.9.2 Offline</title></head><body style="background:#050505;color:#e5e7eb;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;"><div style="text-align:center;"><h2>CWAI 1.9.2 is Offline</h2><p>Please check your internet connection.</p></div></body></html>',
+            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>CWAI Pro 1.7 Offline</title></head><body style="background:#050505;color:#e5e7eb;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;"><div style="text-align:center;"><h2>CWAI Pro 1.7 is Offline</h2><p>Please check your internet connection.</p></div></body></html>',
             { headers: { 'Content-Type': 'text/html' } }
           );
         })
