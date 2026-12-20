@@ -7,7 +7,8 @@
     
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#050505">
-    <link rel="apple-touch-icon" href="https://dummyimage.com/192x192/2563eb/ffffff.png&text=CWAI+Pro+1.7">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='10%25' y1='0%25' x2='90%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3ClinearGradient id='badge' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23eff6ff'/%3E%3Cstop offset='100%25' stop-color='%23dbeafe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='46' y='46' width='420' height='420' rx='132' fill='url(%23bg)'/%3E%3Cg transform='translate(106, 96) scale(10.2)' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z'/%3E%3Cpath d='M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z'/%3E%3C/g%3E%3Crect x='278' y='346' width='144' height='64' rx='22' fill='url(%23badge)' stroke='%231e3a8a' stroke-width='3'/%3E%3Ctext x='350' y='389' text-anchor='middle' font-family='Inter, system-ui, sans-serif' font-size='38' font-weight='800' letter-spacing='2.5' fill='%231e3a8a'%3EPRO%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='10%25' y1='0%25' x2='90%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3ClinearGradient id='badge' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23eff6ff'/%3E%3Cstop offset='100%25' stop-color='%23dbeafe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' width='512' height='512' fill='%23050505'/%3E%3Crect x='46' y='46' width='420' height='420' rx='132' fill='url(%23bg)'/%3E%3Cg transform='translate(106, 96) scale(10.2)' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z'/%3E%3Cpath d='M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z'/%3E%3C/g%3E%3Crect x='278' y='346' width='144' height='64' rx='22' fill='url(%23badge)' stroke='%231e3a8a' stroke-width='3'/%3E%3Ctext x='350' y='389' text-anchor='middle' font-family='Inter, system-ui, sans-serif' font-size='38' font-weight='800' letter-spacing='2.5' fill='%231e3a8a'%3EPRO%3C/text%3E%3C/svg%3E">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -98,7 +99,7 @@
 </head>
 <body class="h-[100dvh] w-screen flex flex-col relative bg-black selection:bg-blue-500/30 selection:text-blue-200">
 
-    <!-- Custom Modal (Ported from Lite) -->
+    <!-- Custom Modal -->
     <div id="modal-backdrop" class="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md hidden transition-opacity duration-300 items-center justify-center p-6 opacity-0">
         <div class="bg-gray-950 border border-gray-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl animate-pop-in">
             <h3 class="text-lg font-bold text-white mb-2" id="modal-title">Rename Story</h3>
@@ -113,13 +114,12 @@
 
     <div id="main-header" class="fixed top-0 left-0 right-0 h-14 glass z-20 flex items-center justify-between px-4 border-b border-gray-800 transition-transform duration-300">
         <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-2xl bg-gradient-to-b from-blue-600 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-900/40 cursor-pointer hover:scale-105 transition-transform duration-300" onclick="togglePanel(true)" title="CWAI Pro 1.7 Settings">
-                 <svg viewBox="0 0 100 100" class="w-6 h-6 text-white drop-shadow-md" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M50 85 C40 85 25 75 25 55 C25 35 35 25 45 25 C35 25 30 35 30 45" />
-                    <path d="M50 85 C60 85 75 75 75 55 C75 35 65 25 55 25 C65 25 70 35 70 45" />
-                    <path d="M45 25 C50 25 50 45 35 55" />
-                    <path d="M55 25 C50 25 50 45 65 55" />
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-900/40 cursor-pointer hover:scale-105 transition-transform duration-300 relative" onclick="togglePanel(true)" title="CWAI Pro 1.7 Settings">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 text-white -translate-y-0.5 -translate-x-0.5 drop-shadow-md" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z" />
+                    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z" />
                 </svg>
+                <span class="absolute -bottom-1 -right-1 bg-blue-50 text-blue-950 text-[7px] font-extrabold tracking-tighter px-1 py-[0.5px] rounded border border-blue-900 leading-none shadow">PRO</span>
             </div>
             <div>
                 <h1 class="text-sm font-bold text-gray-100 tracking-tight leading-none">CWAI Pro 1.7</h1>
@@ -228,7 +228,7 @@
                 </div>
             </div>
 
-            <!-- LORE TAB (With Goldfish Mode & AI Instructions from Lite) -->
+            <!-- LORE TAB -->
             <div id="tab-lore" class="hidden space-y-4 fade-in">
                 <div class="bg-gray-900/40 rounded-xl p-4 border border-gray-800 hover:border-gray-700 transition">
                     <div class="flex items-center justify-between mb-2">
@@ -333,7 +333,6 @@
         import * as webllm from "https://esm.run/@mlc-ai/web-llm";
         import { get, set, del } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm';
 
-        // --- CONSTANTS ---
         const DB_KEY = 'cwai_pro_1_7_db';
         const OFFLINE_MODELS = [
             { id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC", name: "Qwen 2.5 0.5B", reqRam: 1, tags: ["Ultra-Light", "Alibaba"], limits: [1024, 4096, 32768] },
@@ -401,7 +400,6 @@
         function normalizeSession(sess) {
             if (!sess.history && sess.chatHistory) sess.history = sess.chatHistory;
             if (!sess.history) sess.history = [];
-            // Normalize messages so both Lite (parts) and Pro (content) formats work cleanly
             sess.history = sess.history.map(m => ({
                 role: (m.role === 'model' || m.role === 'assistant') ? 'assistant' : 'user',
                 content: getMessageText(m)
@@ -461,7 +459,6 @@
             }
         };
 
-        // --- CUSTOM MODALS (Ported from Lite) ---
         window.openPromptModal = (title, desc, initial, cb) => {
             $('modal-title').innerText = title;
             $('modal-desc').innerText = desc;
@@ -492,7 +489,6 @@
             window.closeModal();
         };
 
-        // --- OFFLINE & UPDATE LOGIC ---
         window.addEventListener('offline', () => ui.toast("You are offline. Local models active.", "warning"));
         window.addEventListener('online', () => ui.toast("Connection restored!", "success"));
 
@@ -571,7 +567,6 @@
             } catch (e) { console.error(e); ui.toast("Load Error", "error"); }
         }
 
-        // --- DYNAMIC AUTO DISCOVERY LOGIC ---
         function setSyncStatus(text, cls) {
             const s = $('sync-status');
             if (s) { s.innerText = text; s.className = `text-[9px] font-bold ${cls}`; }
@@ -655,7 +650,6 @@
             else el.classList.add('hidden');
         };
 
-        // --- GOLDFISH MODE, INSTRUCTIONS & RECAP (Ported from Lite) ---
         window.toggleGoldfishMode = (enabled) => {
             const session = state.sessions[state.currentSessionId];
             if (!session) return;
@@ -730,7 +724,6 @@ ${textToSummarize}`;
             }
         }
 
-        // --- PLAIN TEXT CHAT EDITOR (Ported from Lite) ---
         function formatChatAsPlainText(history) {
             if (!history || history.length === 0) return "";
             return history.map(msg => {
@@ -802,7 +795,6 @@ ${textToSummarize}`;
             ui.toast(`Saved chat (${parsed.length} messages)`, "success");
         };
 
-        // --- LORE LOGIC ---
         function renderLore() {
             const l = $('lore-list'); l.innerHTML = '';
             (state.sessions[state.currentSessionId]?.lore || []).forEach((c,i) => {
@@ -859,7 +851,6 @@ ${textToSummarize}`;
         $('cancel-lore-btn').onclick = resetLoreForm;
         window.delLore = (i) => { state.sessions[state.currentSessionId].lore.splice(i,1); saveState(); renderLore(); };
 
-        // --- MODEL RENDERING ---
         function updateContextUI(val) {
             const labels = ["MINIMAL", "SAFE", "ULTIMATE"];
             $('ctx-label').textContent = labels[val];
@@ -940,7 +931,6 @@ ${textToSummarize}`;
             } catch (e) { ui.toast("Error: " + e.message, "error"); } finally { ui.showLoader(false); isDownloading = false; }
         }
 
-        // --- CHAT GENERATION & LITE FEATURES ---
         window.quickAction = (text) => { $('user-input').value = text; $('user-input').focus(); };
 
         async function generateResponse() {
@@ -962,7 +952,6 @@ ${textToSummarize}`;
                 togglePanel(true); return; 
             }
 
-            // 15-second cooldown for cloud API calls (Ported from Lite)
             const prevApiCallTime = lastApiCallTime;
             if (activeId === 'cloud') {
                 if (!navigator.onLine) { ui.toast("No internet connection.", "error"); return; }
@@ -1006,7 +995,6 @@ ${textToSummarize}`;
             };
 
             try {
-                // Smart Lore Injection
                 let loreTxt = "";
                 if (Array.isArray(session.lore)) {
                     session.lore.forEach(l => {
@@ -1022,7 +1010,6 @@ ${textToSummarize}`;
                 const baseInstructions = session.system || $('system-prompt-input').value || "You are a helpful creative assistant.";
                 const sys = `Instructions: ${baseInstructions}\n${recapTxt}\n${loreTxt ? "Contextual Lore Triggered:\n" + loreTxt : ""}`;
                 
-                // Goldfish mode vs 40-message rolling context window (Ported from Lite)
                 const contextWindow = session.goldfishMode ? [session.history[session.history.length - 1]] : session.history.slice(-40);
                 const msgs = [{ role: "system", content: sys }, ...contextWindow];
 
@@ -1152,7 +1139,6 @@ ${textToSummarize}`;
             return 'openrouter'; 
         }
 
-        // --- SESSIONS & DATA ---
         window.renderSessions = () => {
             const list = $('session-list'); list.innerHTML = '';
             const term = ($('session-search')?.value || "").toLowerCase();
@@ -1258,7 +1244,6 @@ ${textToSummarize}`;
             updateHeader();
         }
 
-        // --- CHAT RENDERING ---
         function renderChat() {
             const c = $('chat-container');
             const bottomBar = $('bottom-bar');
@@ -1381,7 +1366,6 @@ ${textToSummarize}`;
         
         function scrollToBottom() { const c = $('chat-container'); requestAnimationFrame(() => c.scrollTop = c.scrollHeight); }
 
-        // --- EXPORTS & EVENTS ---
         window.createSession = () => { 
             isEditingChat = false;
             const id = Date.now().toString(); 
